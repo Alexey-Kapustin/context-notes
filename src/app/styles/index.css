@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: hsl(var(--hue, 145) 23% 97%);
+  --color-foreground: hsl(var(--hue, 145) 16% 15%);
+  --color-muted-foreground: hsl(var(--hue, 145) 16% 36%);
+  --color-secondary: hsl(var(--hue, 145) 26% 91%);
+  --color-secondary-foreground: hsl(var(--hue, 145) 30% 22%);
+}
+
+:root {
+  color-scheme: light;
+  --color-input-border: hsl(var(--hue, 145) 16% 72%);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: hsl(var(--hue, 145) 16% 14%);
+  --color-foreground: hsl(var(--hue, 145) 24% 94%);
+  --color-muted-foreground: hsl(var(--hue, 145) 16% 73%);
+  --color-secondary: hsl(var(--hue, 145) 16% 20%);
+  --color-secondary-foreground: hsl(var(--hue, 145) 35% 87%);
+  --color-input-border: hsl(var(--hue, 145) 16% 43%);
+}
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: system-ui, sans-serif;
+}

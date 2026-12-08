@@ -1,0 +1,27 @@
+import type { ResolvedContext } from '../../entities/context'
+import type { Note, NotePatch } from '../../entities/note'
+export const NOTES_PORT = 'context-notes/workspace'
+export const OPEN_SECURITY = 'context-notes/open-security'
+export type Command =
+  | { op: 'list'; context: ResolvedContext }
+  | { op: 'create'; context: ResolvedContext }
+  | { op: 'edit'; id: string; patch: NotePatch }
+  | { op: 'delete' | 'flush'; id: string }
+  | { op: 'lock' }
+export interface Request {
+  seq: number
+  command: Command
+}
+export type Event =
+  | { type: 'activated' }
+  | { type: 'session'; unlocked: boolean }
+  | { type: 'context'; context: ResolvedContext }
+  | { type: 'reply'; seq: number; notes?: Note[]; error?: string }
+  | {
+      type: 'save'
+      handle: string
+      status: 'saving' | 'saved' | 'error'
+      updatedAt: number
+      copyTitle?: string
+      error?: string
+    }

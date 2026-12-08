@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Context Notes",
+  "description": "Локальные заметки для страниц и сайтов.",
+  "version": "0.1.0",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    },
+    "default_title": "Context Notes",
+    "default_popup": "index.html"
+  },
+  "commands": {
+    "open-panel": {
+      "suggested_key": { "default": "Alt+Shift+N" },
+      "description": "Открыть панель заметок"
+    },
+    "open-settings": {
+      "description": "Открыть настройки Context Notes"
+    }
+  },
+  "minimum_chrome_version": "106",
+  "options_ui": { "page": "security.html", "open_in_tab": true },
+  "web_accessible_resources": [
+    {
+      "resources": ["workspace.html"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "src/entrypoints/background/index.ts"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/entrypoints/content/index.ts"]
+    }
+  ]
+}

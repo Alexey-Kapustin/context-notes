@@ -1,0 +1,233 @@
+:host {
+  all: initial;
+}
+aside {
+  color-scheme: light;
+  box-sizing: border-box;
+  pointer-events: auto;
+  color: hsl(var(--hue, 145) 23% 16%);
+  text-align: left;
+  direction: ltr;
+  background: hsl(var(--hue, 145) 27% 98%);
+  border: 1px solid hsl(var(--hue, 145) 16% 81%);
+  border-radius: 15px;
+  max-width: 100vw;
+  max-height: 100vh;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: auto;
+  box-shadow: 0 6px 25px #142c2426;
+}
+aside.open {
+  animation: 0.16s ease-out appear;
+}
+@keyframes appear {
+  0% {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  aside.open {
+    animation: none;
+  }
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button {
+  background: 0 0;
+  border: 0;
+}
+button:focus-visible,
+select:focus-visible {
+  outline-offset: -3px;
+  outline: 2px solid hsl(var(--hue, 145) 56% 33%);
+}
+.launcher {
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px 8px 8px;
+  font-weight: 600;
+  display: flex;
+}
+.mark {
+  color: #fff;
+  background: hsl(var(--hue, 145) 42% 24%);
+  border-radius: 8px;
+  padding: 2px 7px;
+}
+header {
+  background: hsl(var(--hue, 145) 20% 94%);
+  border-bottom: 1px solid hsl(var(--hue, 145) 16% 86%);
+  align-items: center;
+  padding: 8px;
+  display: flex;
+}
+.handle {
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  flex: 1;
+  min-width: 0;
+  font-weight: 650;
+}
+.handle:active {
+  cursor: grabbing;
+}
+.dots {
+  color: hsl(var(--hue, 145) 16% 45%);
+}
+.action {
+  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  font-size: 20px;
+}
+.action:hover,
+.launcher:hover {
+  background: hsl(var(--hue, 145) 18% 90%);
+}
+small,
+label {
+  color: hsl(var(--hue, 145) 16% 36%);
+}
+h2 {
+  overflow-wrap: anywhere;
+  max-height: 5.4em;
+  margin: 5px 0 19px;
+  font-size: 18px;
+  line-height: 1.35;
+  overflow: auto;
+}
+label {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  display: flex;
+}
+select {
+  background: #fff;
+  border: 1px solid hsl(var(--hue, 145) 16% 81%);
+  border-radius: 7px;
+  max-width: 100%;
+  padding: 5px;
+}
+.resize {
+  touch-action: none;
+  cursor: ew-resize;
+  width: 9px;
+  padding: 0;
+  position: absolute;
+  top: 15%;
+  bottom: 15%;
+}
+.resize:after {
+  content: '';
+  background: hsl(var(--hue, 145) 16% 77%);
+  width: 2px;
+  height: 20%;
+  position: absolute;
+  top: 40%;
+  left: 3px;
+}
+.resize.right {
+  left: 0;
+}
+.resize.left {
+  right: 0;
+}
+.contexts {
+  gap: 8px;
+  margin-bottom: 12px;
+  display: grid;
+}
+.contexts details {
+  color: hsl(var(--hue, 145) 16% 36%);
+  font-size: 13px;
+}
+.contexts summary {
+  cursor: pointer;
+}
+.contexts details label {
+  justify-content: flex-start;
+  margin-top: 5px;
+}
+.contexts form input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.contexts button {
+  text-align: left;
+  padding: 4px;
+  text-decoration: underline;
+}
+aside iframe {
+  color-scheme: inherit;
+  background: hsl(var(--hue, 145) 27% 98%);
+  border: 0;
+  width: 100%;
+  height: min(53vh, 460px);
+  min-height: 180px;
+  display: block;
+}
+.panel-settings summary {
+  cursor: pointer;
+  color: hsl(var(--hue, 145) 23% 29%);
+  font-size: 13px;
+}
+.panel-settings[open] summary {
+  margin-bottom: 8px;
+}
+section {
+  padding: 10px 16px;
+}
+h2 {
+  margin: 2px 0 6px;
+  font-size: 15px;
+}
+aside[data-theme='dark'] {
+  color-scheme: dark;
+  color: hsl(var(--hue, 145) 24% 94%);
+  background: hsl(var(--hue, 145) 16% 14%);
+  border-color: hsl(var(--hue, 145) 16% 31%);
+}
+aside[data-theme='dark'] header,
+aside[data-theme='dark'] .action:hover,
+aside[data-theme='dark'] .launcher:hover {
+  background: hsl(var(--hue, 145) 16% 20%);
+  border-color: hsl(var(--hue, 145) 16% 31%);
+}
+aside[data-theme='dark'] small,
+aside[data-theme='dark'] label,
+aside[data-theme='dark'] .contexts details,
+aside[data-theme='dark'] .panel-settings summary {
+  color: hsl(var(--hue, 145) 16% 73%);
+}
+aside[data-theme='dark'] select {
+  background: hsl(var(--hue, 145) 16% 18%);
+  border-color: hsl(var(--hue, 145) 16% 31%);
+}
+aside[data-theme='dark'] iframe {
+  background: hsl(var(--hue, 145) 16% 14%);
+}
+
+aside .action[aria-pressed='true'] {
+  background: hsl(var(--hue, 145) 54% 31%);
+  color: white;
+}
+aside[data-theme='dark'] .action[aria-pressed='true'] {
+  background: hsl(var(--hue, 145) 48% 72%);
+  color: #172019;
+}

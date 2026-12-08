@@ -1,0 +1,58 @@
+name: Context Notes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Set release version from tag
+        if: github.ref_type == 'tag'
+        run: python3 scripts/package-release.py --prepare "$GITHUB_REF_NAME"
+      - run: npm test
+      - if: github.ref_type == 'tag'
+        run: python3 scripts/package-release.py "$GITHUB_REF_NAME"
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-release
+          path: release/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: check
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension-release
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          archive="context-notes-$version.zip"
+          cat > "$RUNNER_TEMP/installation.md" <<END
+          Скачайте \`$archive\` из раздела Assets и распакуйте в постоянную папку.
+          Откройте \`chrome://extensions\`, включите «Режим разработчика», нажмите «Загрузить распакованное расширение» и выберите папку с \`manifest.json\`.
+
+          Для обновления распакуйте новую версию в ту же папку, нажмите кнопку перезагрузки на карточке Context Notes и обновите открытые страницы. Так сохранятся ваши локальные заметки.
+          END
+          gh release create "$GITHUB_REF_NAME" "$archive" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Context Notes $version" --notes-file "$RUNNER_TEMP/installation.md"
