@@ -146,11 +146,17 @@ async function configureShortcuts() {
           <select v-model="form.defaultContext">
             <option value="page">Страница</option>
             <option value="domain">Домен</option>
-            <option value="global">Глобальный</option>
+            <option value="global">Все сайты</option>
+            <option value="custom">Группа</option>
           </select>
         </label>
+        <label v-if="form.defaultContext === 'custom'"
+          >Название группы
+          <input v-model.trim="form.defaultGroup" required maxlength="100" />
+        </label>
         <p class="self-end text-sm text-muted-foreground">
-          Параметры панели применяются к вкладкам без сохранённого состояния.
+          Контекст применяется ко всем вкладкам, где вы ещё не выбрали другой
+          вручную.
         </p>
         <button class="justify-self-start">Сохранить настройки</button>
       </fieldset>

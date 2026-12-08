@@ -71,6 +71,7 @@ export class Vault {
     mode: 'r' | 'rw',
     ticket: number,
     body: () => Promise<T>,
+    includeOpenNotes = false,
   ): Promise<T> {
     return this.db.transaction(
       mode,
@@ -79,6 +80,7 @@ export class Vault {
         this.db.contexts,
         this.db.notes,
         this.db.settings,
+        ...(includeOpenNotes ? [this.db.openNotes, this.db.openContexts] : []),
       ],
       async (tx) => {
         this.check(ticket)
@@ -139,11 +141,16 @@ export class Vault {
   async exportBackup(): Promise<string> {
     const key = this.sessionKey(),
       ticket = this.epoch
-    const text = await this.transaction('r', ticket, async () => {
-      const meta = await this.metadata()
-      await Dexie.waitFor(verifyKey(key, meta))
-      return exportArchive(this.db, key, meta)
-    })
+    const text = await this.transaction(
+      'r',
+      ticket,
+      async () => {
+        const meta = await this.metadata()
+        await Dexie.waitFor(verifyKey(key, meta))
+        return exportArchive(this.db, key, meta)
+      },
+      true,
+    )
     this.check(ticket)
     return text
   }
@@ -152,22 +159,27 @@ export class Vault {
     const ticket = this.epoch,
       current = this.#key
     const archive = await openArchive(text, password)
-    const result = await this.transaction('rw', ticket, async () => {
-      if (await this.configured()) {
-        if (!current)
-          throw new Error('Сначала разблокируйте текущее хранилище.')
-        await Dexie.waitFor(verifyKey(current, await this.metadata()))
-      } else {
-        if (
-          current ||
-          (await this.db.notes.count()) ||
-          (await this.db.contexts.count())
-        )
-          throw new Error('Несогласованное состояние хранилища.')
-        await this.db.cryptoMetadata.add(archive.metadata)
-      }
-      return mergeArchive(this.db, current ?? archive.key, archive.data)
-    })
+    const result = await this.transaction(
+      'rw',
+      ticket,
+      async () => {
+        if (await this.configured()) {
+          if (!current)
+            throw new Error('Сначала разблокируйте текущее хранилище.')
+          await Dexie.waitFor(verifyKey(current, await this.metadata()))
+        } else {
+          if (
+            current ||
+            (await this.db.notes.count()) ||
+            (await this.db.contexts.count())
+          )
+            throw new Error('Несогласованное состояние хранилища.')
+          await this.db.cryptoMetadata.add(archive.metadata)
+        }
+        return mergeArchive(this.db, current ?? archive.key, archive.data)
+      },
+      true,
+    )
     this.activate(ticket, current ?? archive.key)
     return result
   }

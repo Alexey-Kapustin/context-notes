@@ -7,11 +7,12 @@ import {
   workspaceAddress,
 } from '../../infrastructure/messaging/workspace-frame'
 const props = defineProps<{
+  encrypted: boolean
   context: ResolvedContext
   palette: Palette
   activation: number
 }>()
-const address = workspaceAddress()
+const address = workspaceAddress(props.encrypted)
 const frame = ref<HTMLIFrameElement>()
 let bridge: ReturnType<typeof attachWorkspace> | undefined
 function attach() {
@@ -22,6 +23,7 @@ function attach() {
       address.token,
       () => props.context,
       () => props.palette,
+      props.encrypted,
     )
 }
 watch(

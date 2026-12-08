@@ -48,6 +48,7 @@ const { refresh, stop } = watchTheme(
 )
 watch(() => props.theme, refresh)
 onUnmounted(stop)
+const encrypted = ref(false)
 const box = useTemplateRef<HTMLElement>('box')
 const screen = ref({ width: innerWidth, height: innerHeight })
 const measured = ref({ width: 0, height: 0 })
@@ -258,7 +259,14 @@ function keyboard(e: KeyboardEvent, resizing = false) {
             custom: 'Группа',
           }[context.type]
         }}</small>
-        <h2 :title="context.label">{{ context.label }}</h2>
+        <h2 v-if="context.type === 'custom'">{{ context.label }}</h2>
+        <label
+          >Заметки
+          <select v-model="encrypted">
+            <option :value="false">Открытые</option>
+            <option :value="true">Зашифрованные</option>
+          </select>
+        </label>
         <details class="panel-settings">
           <summary>Контекст и режим</summary>
           <ContextSwitcher
@@ -286,6 +294,8 @@ function keyboard(e: KeyboardEvent, resizing = false) {
         <p v-if="error" role="alert">{{ error }}</p>
       </section>
       <WorkspaceFrame
+        :key="String(encrypted)"
+        :encrypted="encrypted"
         :palette="palette"
         :context="context"
         :activation="activation"

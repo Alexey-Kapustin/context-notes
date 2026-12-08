@@ -10,6 +10,7 @@ import { PREFERENCES_CHANGED } from '../../infrastructure/messaging/panel-sync'
 import { watchTheme } from '../../infrastructure/browser/theme'
 import { createApp, h, ref, watch } from 'vue'
 import { NotesDatabase } from '../../infrastructure/database/schema'
+import { FLUSH_OPEN_NOTES } from '../../infrastructure/messaging/workspace-protocol'
 import { serveWorkspaces } from '../../infrastructure/messaging/workspace-owner'
 import { Vault, type VaultState } from '../../infrastructure/crypto/vault'
 import { listenForLock } from '../../infrastructure/browser/security'
@@ -59,12 +60,17 @@ async function savePreferences(next: Preferences) {
   applyPreferences(next)
   notifyPreferences()
 }
-async function exportBackup() {
+async function flushNotes() {
   await owner.flush()
+  if (!(await chrome.runtime.sendMessage(FLUSH_OPEN_NOTES)))
+    throw new Error('Не удалось сохранить открытые заметки.')
+}
+async function exportBackup() {
+  await flushNotes()
   return vault.exportBackup()
 }
 async function importBackup(archive: string, password: string) {
-  await owner.flush()
+  await flushNotes()
   const result = await navigator.locks.request(
     PANEL_SETTINGS_LOCK,
     async () => {

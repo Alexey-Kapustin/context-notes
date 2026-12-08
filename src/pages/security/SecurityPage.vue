@@ -68,7 +68,7 @@ async function submit(event: SubmitEvent) {
       <h2 class="text-xl font-medium">
         {{
           state === 'new'
-            ? 'Создание мастер-пароля'
+            ? 'Мастер-пароль для зашифрованных заметок'
             : state === 'locked'
               ? 'Хранилище заблокировано'
               : changing

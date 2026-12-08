@@ -19,9 +19,12 @@ import type {
 } from '../database/schema'
 
 const identity = ['backup', '1']
-const body = z.strictObject({
+const collection = z.strictObject({
   notes: z.array(noteSchema),
   contexts: z.array(noteContextSchema),
+})
+const body = collection.extend({
+  open: collection.optional(),
   preferences: preferencesSchema,
   panel: sharedSchema.nullable(),
 })
@@ -58,7 +61,7 @@ function unpack(row: z.infer<typeof envelope>): Envelope {
   if (iv.length !== 12) throw new Error('Некорректный IV резервной копии.')
   return { iv, ciphertext: decode(row.ciphertext).buffer }
 }
-function verifyRelations(data: z.infer<typeof body>) {
+function verifyRelations(data: z.infer<typeof collection>) {
   const ids = new Set(data.contexts.map((c) => c.id))
   if (
     ids.size !== data.contexts.length ||
@@ -95,7 +98,13 @@ export async function exportArchive(
       throw new Error('Повреждена связь заметки с контекстом.')
     notes.push(n)
   }
+  const open = collection.parse({
+    notes: await db.openNotes.toArray(),
+    contexts: await db.openContexts.toArray(),
+  })
+  verifyRelations(open)
   const data = {
+    ...(open.contexts.length ? { open } : {}),
     contexts,
     notes,
     preferences: await readPreferences(db),
@@ -135,6 +144,7 @@ export async function openArchive(text: string, password: string) {
     await new RecordCipher(key).decrypt(unpack(payload), identity),
   )
   verifyRelations(data)
+  if (data.open) verifyRelations(data.open)
   return { key, metadata, data }
 }
 export async function mergeArchive(
@@ -188,7 +198,26 @@ export async function mergeArchive(
     })
     added++
   }
+  if (data.open) {
+    for (const context of data.open.contexts) {
+      if (!(await db.openContexts.get(context.id)))
+        await db.openContexts.add(context)
+    }
+    for (const note of data.open.notes) {
+      const current = await db.openNotes.get(note.id)
+      if (current) {
+        if (JSON.stringify(noteSchema.parse(current)) !== JSON.stringify(note))
+          throw new Error('Конфликт версий открытой заметки. Импорт отменён.')
+      } else {
+        await db.openNotes.add(note)
+        added++
+      }
+    }
+  }
   await writePreferences(db, data.preferences)
   await writeShared(db, data.panel)
-  return { added, skipped: data.notes.length - added }
+  return {
+    added,
+    skipped: data.notes.length + (data.open?.notes.length ?? 0) - added,
+  }
 }

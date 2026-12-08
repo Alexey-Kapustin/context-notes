@@ -1,4 +1,6 @@
 import 'fake-indexeddb/auto'
+import { OpenNoteRepository } from '../src/infrastructure/database/open-notes'
+import { createNotesService } from '../src/features/manage-notes'
 import { afterEach, test, expect, vi } from 'vitest'
 import { NotesDatabase } from '../src/infrastructure/database'
 import { Vault, type VaultState } from '../src/infrastructure/crypto/vault'
@@ -216,4 +218,28 @@ test('a configured idle interval is applied to an already unlocked session', asy
   vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_001)
   vault.checkExpiry()
   expect(status).toHaveBeenLastCalledWith('locked')
+})
+
+test('open notes coexist with locked notes and keep their storage mode after restore', async () => {
+  const { db, vault } = setup()
+  const open = createNotesService(new OpenNoteRepository(db))
+  const note = await open.create(context, { title: 'No password' })
+  await vault.create('pass')
+  const secret = await vault.notes.create(context, { title: 'Private' })
+  expect(await vault.notes.getByContext(context.id)).toEqual([secret])
+  const archive = await vault.exportBackup()
+  expect(archive).not.toContain('No password')
+  vault.lock()
+  expect(await open.getByContext(context.id)).toEqual([note])
+  const fresh = setup()
+  expect(await fresh.vault.importBackup(archive, 'pass')).toEqual({
+    added: 2,
+    skipped: 0,
+  })
+  expect(await fresh.vault.notes.getByContext(context.id)).toEqual([secret])
+  fresh.vault.lock()
+  expect(await fresh.db.openNotes.toArray()).toEqual([note])
+  await expect(fresh.vault.notes.getById(secret.id)).rejects.toThrow(
+    'Разблокируйте',
+  )
 })

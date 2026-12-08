@@ -11,6 +11,7 @@ import { NOTES_PORT, type Event, type Request } from './workspace-protocol'
 export function serveWorkspaces(
   vault: Pick<Vault, 'notes' | 'touch' | 'lock'>,
   isUnlocked: () => boolean,
+  portName = NOTES_PORT,
 ) {
   const clients = new Set<{
     state: () => void
@@ -30,7 +31,7 @@ export function serveWorkspaces(
   function listen(port: chrome.runtime.Port) {
     const sender = port.sender
     if (
-      port.name !== NOTES_PORT ||
+      port.name !== portName ||
       sender?.id !== chrome.runtime.id ||
       sender.frameId !== 0 ||
       sender.tab?.id === undefined ||
@@ -128,7 +129,8 @@ export function serveWorkspaces(
       }
       if (ticket === generation) send({ type: 'reply', seq, notes })
     }
-    port.onMessage.addListener((request: Request) => {
+    port.onMessage.addListener((request: Request | 'keepalive') => {
+      if (request === 'keepalive') return
       if (request.command.op === 'lock') {
         void lock().catch(console.warn)
         return

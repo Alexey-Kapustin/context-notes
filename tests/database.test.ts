@@ -168,7 +168,7 @@ test('upgrading a v1 database builds the context index without rewriting encrypt
   await legacy.table('settings').put({ key: 'theme', value: 'dark' })
   legacy.close()
   await db.open()
-  expect(db.verno).toBe(2)
+  expect(db.verno).toBe(3)
   expect(await db.settings.get('theme')).toEqual({
     key: 'theme',
     value: 'dark',

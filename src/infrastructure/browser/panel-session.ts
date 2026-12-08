@@ -3,6 +3,7 @@ import {
   isPanel,
   isTabPanel,
   type Panel,
+  type TabPanel,
   type Mode,
 } from '../../entities/panel'
 import { isSelection } from '../../entities/context'
@@ -74,9 +75,9 @@ export function listenForPanelSession(
       api.storage.session.get(key),
     ])
     let shared: Shared | null = stored
-    let tab = isTabPanel(session[key])
-      ? session[key]
-      : panelDefaults(preferences)
+    const { context: defaultContext, ...initialTab } =
+      panelDefaults(preferences)
+    let tab: TabPanel = isTabPanel(session[key]) ? session[key] : initialTab
     let changed = false
     switch (command.kind) {
       case 'read':
@@ -141,7 +142,7 @@ export function listenForPanelSession(
       )
     }
     return {
-      tab,
+      tab: defaultContext ? { context: defaultContext, ...tab } : tab,
       palette: preferences.palette,
       theme: preferences.theme,
       mode: shared?.mode ?? tab.mode,

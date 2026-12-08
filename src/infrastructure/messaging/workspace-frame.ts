@@ -3,6 +3,7 @@ import type { ResolvedContext } from '../../entities/context'
 import {
   NOTES_PORT,
   OPEN_SECURITY,
+  OPEN_NOTES_PORT,
   type Event,
   type Request,
 } from './workspace-protocol'
@@ -12,16 +13,25 @@ export function attachWorkspace(
   token: string,
   context: () => ResolvedContext,
   palette: () => Palette,
+  encrypted: boolean,
 ) {
   const { port1, port2 } = new MessageChannel()
   const origin = new URL(chrome.runtime.getURL('/')).origin
   let remote: chrome.runtime.Port | undefined
   let disposed = false
+  let acknowledged = false
   function connect() {
     if (remote || disposed) return
-    const port = chrome.runtime.connect({ name: NOTES_PORT })
+    acknowledged = false
+    const port = chrome.runtime.connect({
+      name: encrypted ? NOTES_PORT : OPEN_NOTES_PORT,
+    })
     remote = port
-    port.onMessage.addListener((event: Event) => port1.postMessage(event))
+    port.onMessage.addListener((event: Event) => {
+      if (remote !== port) return
+      acknowledged = true
+      port1.postMessage(event)
+    })
     port.onDisconnect.addListener(() => {
       void chrome.runtime.lastError
       if (remote === port) {
@@ -36,6 +46,11 @@ export function attachWorkspace(
       return
     }
     if (data === 'connect') {
+      if (remote && !acknowledged) {
+        remote.disconnect()
+        remote = undefined
+      }
+      if (remote && !encrypted) remote.postMessage('keepalive')
       connect()
       return
     }
@@ -67,7 +82,14 @@ export function attachWorkspace(
     },
   }
 }
-export function workspaceAddress() {
+export function workspaceAddress(encrypted: boolean) {
   const token = crypto.randomUUID()
-  return { token, url: chrome.runtime.getURL('workspace.html') + '#' + token }
+  return {
+    token,
+    url:
+      chrome.runtime.getURL('workspace.html') +
+      (encrypted ? '?encrypted' : '') +
+      '#' +
+      token,
+  }
 }

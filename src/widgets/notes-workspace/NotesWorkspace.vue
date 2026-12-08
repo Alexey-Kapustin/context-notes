@@ -14,6 +14,7 @@ import RichEditor from '../../features/edit-note/RichEditor.vue'
 import { documentText } from '../../features/edit-note/document'
 import { connectWorkspace } from '../../infrastructure/messaging/workspace-client'
 import { workspace } from './model'
+const encrypted = new URLSearchParams(location.search).has('encrypted')
 const model = workspace((command) => client.request(command))
 const client = connectWorkspace((event) => model.receive(event))
 const {
@@ -52,7 +53,10 @@ onBeforeUnmount(() => client.close())
 </script>
 <template>
   <main>
-    <div v-if="!unlocked" class="locked">
+    <div v-if="!unlocked && !encrypted" role="status">
+      Подключение к открытым заметкам…
+    </div>
+    <div v-else-if="!unlocked" class="locked">
       <LockKeyhole class="lock-icon" />
       <h1>Хранилище закрыто</h1>
       <p>Разблокируйте заметки на вкладке безопасности.</p>
@@ -182,7 +186,9 @@ onBeforeUnmount(() => client.close())
     </div>
     <footer v-if="unlocked">
       <button @click="client.security"><ShieldCheck />Безопасность</button
-      ><button @click="model.lock"><LockKeyhole />Заблокировать</button>
+      ><button v-if="encrypted" @click="model.lock">
+        <LockKeyhole />Заблокировать
+      </button>
     </footer>
   </main>
 </template>

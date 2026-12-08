@@ -1,6 +1,8 @@
 import type { ResolvedContext } from '../../entities/context'
 import type { Note, NotePatch } from '../../entities/note'
 export const NOTES_PORT = 'context-notes/workspace'
+export const OPEN_NOTES_PORT = 'context-notes/open-notes'
+export const FLUSH_OPEN_NOTES = 'context-notes/flush-open-notes'
 export const OPEN_SECURITY = 'context-notes/open-security'
 export type Command =
   | { op: 'list'; context: ResolvedContext }

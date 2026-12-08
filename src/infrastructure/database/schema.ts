@@ -1,5 +1,8 @@
 import Dexie, { type Table } from 'dexie'
 
+import type { Note } from '../../entities/note'
+import type { NoteContext } from '../../entities/context/note-context'
+
 export const DATABASE_NAME = 'context-notes'
 export interface Envelope {
   iv: Uint8Array<ArrayBuffer>
@@ -22,6 +25,8 @@ export interface CryptoMetadataRow {
 }
 
 export class NotesDatabase extends Dexie {
+  declare openNotes: Table<Note, string>
+  declare openContexts: Table<NoteContext, string>
   declare notes: Table<NoteRow, string>
   declare contexts: Table<ContextRow, string>
 
@@ -40,5 +45,6 @@ export class NotesDatabase extends Dexie {
       cryptoMetadata: 'key',
     })
     this.version(2).stores({ notes: 'id,contextKey' })
+    this.version(3).stores({ openNotes: 'id,contextId', openContexts: 'id' })
   }
 }

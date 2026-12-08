@@ -6,18 +6,23 @@ import {
   type Panel,
   type TabPanel,
 } from '../panel'
-import { defaultSelection } from '../context'
+import { defaultSelection, groupName, validGroup } from '../context'
 
 import { palettes, type Palette } from './palettes'
 export type { Palette } from './palettes'
-export const preferencesSchema = z.strictObject({
-  palette: z.enum(Object.keys(palettes) as Palette[]).default('green'),
-  theme: z.enum(['system', 'light', 'dark']),
-  idleMinutes: z.int().min(1).max(240),
-  width: z.int().min(MIN_WIDTH).max(MAX_WIDTH),
-  side: z.enum(['left', 'right']),
-  defaultContext: z.enum(['page', 'domain', 'global']),
-})
+export const preferencesSchema = z
+  .strictObject({
+    palette: z.enum(Object.keys(palettes) as Palette[]).default('green'),
+    theme: z.enum(['system', 'light', 'dark']),
+    idleMinutes: z.int().min(1).max(240),
+    width: z.int().min(MIN_WIDTH).max(MAX_WIDTH),
+    side: z.enum(['left', 'right']),
+    defaultContext: z.enum(['page', 'domain', 'global', 'custom']),
+    defaultGroup: z.string().transform(groupName).default(''),
+  })
+  .refine((p) => p.defaultContext !== 'custom' || validGroup(p.defaultGroup), {
+    message: 'Введите название группы.',
+  })
 export type Preferences = z.infer<typeof preferencesSchema>
 export type Theme = Preferences['theme']
 export const defaults: Preferences = {
@@ -27,6 +32,7 @@ export const defaults: Preferences = {
   width: initialPanel.width,
   side: 'right',
   defaultContext: 'page',
+  defaultGroup: '',
 }
 export function panelDefaults(p: Preferences): TabPanel {
   return {
@@ -35,7 +41,13 @@ export function panelDefaults(p: Preferences): TabPanel {
     position: { ...initialPanel.position, side: p.side },
     ...(p.defaultContext === 'page'
       ? {}
-      : { context: { ...defaultSelection, type: p.defaultContext } }),
+      : {
+          context: {
+            ...defaultSelection,
+            type: p.defaultContext,
+            group: p.defaultGroup,
+          },
+        }),
   }
 }
 const panelSchema = z.strictObject({

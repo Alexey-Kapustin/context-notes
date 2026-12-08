@@ -178,3 +178,22 @@ test('migrates shared geometry once and reads defaults for tabs without saved st
   await w.command(2, { kind: 'mode', mode: 'global' })
   expect(await readShared(w.db)).toEqual({ mode: 'global' })
 })
+
+test('changing the default updates tabs with saved geometry and preserves explicit contexts', async () => {
+  const w = worker()
+  await writePreferences(w.db, { ...defaults, defaultContext: 'domain' })
+  await w.command(1, { kind: 'patch', pinned: false, patch: { width: 400 } })
+  await w.command(2, { kind: 'context', context: defaultSelection })
+  await writePreferences(w.db, {
+    ...defaults,
+    defaultContext: 'custom',
+    defaultGroup: 'Проект',
+  })
+  expect((await w.command(1, { kind: 'read' })).tab.context).toMatchObject({
+    type: 'custom',
+    group: 'Проект',
+  })
+  expect((await w.command(2, { kind: 'read' })).tab.context).toEqual(
+    defaultSelection,
+  )
+})
