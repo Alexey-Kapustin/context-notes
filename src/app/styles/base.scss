@@ -1,0 +1,21 @@
+@use '../../shared/styles/palette';
+
+:root {
+  color-scheme: light;
+  --color-input-border: #{palette.color(16%, 72%)};
+
+  &[data-theme='dark'] {
+    color-scheme: dark;
+    --color-background: #{palette.$dark-surface};
+    --color-foreground: #{palette.$dark-ink};
+    --color-muted-foreground: #{palette.$dark-muted};
+    --color-secondary: #{palette.$dark-secondary};
+    --color-secondary-foreground: #{palette.color(35%, 87%)};
+    --color-input-border: #{palette.color(16%, 43%)};
+  }
+}
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: system-ui, sans-serif;
+}

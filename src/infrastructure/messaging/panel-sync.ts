@@ -8,10 +8,12 @@ export const PANEL_CHANGED = 'context-notes/panel/changed'
 export const TAB_ACTIVATED = 'context-notes/panel/activated'
 export type PanelCommand =
   | { kind: 'read' }
+  | { kind: 'capture-copies'; enabled: boolean }
   | { kind: 'mode'; mode: Mode }
   | { kind: 'context'; context: ContextSelection }
   | { kind: 'patch'; pinned: boolean; patch: Partial<Panel> }
 export interface PanelSnapshot {
+  captureCopies: boolean
   palette: Palette
   theme: Theme
   tab: TabPanel

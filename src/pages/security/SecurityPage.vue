@@ -143,24 +143,29 @@ async function submit(event: SubmitEvent) {
     />
   </main>
 </template>
-<style>
-main input,
-main select {
-  display: block;
-  width: 100%;
-  margin-top: 0.25rem;
-  padding: 0.45rem 0.65rem;
-  background: var(--color-background);
-  border: 1px solid var(--color-input-border);
-  border-radius: 0.35rem;
-}
-main button {
-  padding: 0.45rem 0.75rem;
-  border-radius: 0.35rem;
-  background: var(--color-secondary);
-  cursor: pointer;
-}
-main button:disabled {
-  opacity: 0.6;
+<style lang="scss">
+$control-radius: 0.35rem;
+
+main {
+  input,
+  select {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.45rem 0.65rem;
+    background: var(--color-background);
+    border: 1px solid var(--color-input-border);
+    border-radius: $control-radius;
+  }
+  button {
+    padding: 0.45rem 0.75rem;
+    border-radius: $control-radius;
+    background: var(--color-secondary);
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
 }
 </style>

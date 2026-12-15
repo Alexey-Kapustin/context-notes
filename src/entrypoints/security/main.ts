@@ -15,7 +15,7 @@ import { serveWorkspaces } from '@infrastructure/messaging/workspace-owner'
 import { Vault, type VaultState } from '@infrastructure/crypto/vault'
 import { listenForLock } from '@infrastructure/browser/security'
 import SecurityPage from '@pages/security/SecurityPage.vue'
-import '@app/styles/index.css'
+import '@app/styles'
 
 const preferences = ref(defaults)
 watch(

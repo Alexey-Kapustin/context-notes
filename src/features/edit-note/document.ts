@@ -8,10 +8,14 @@ export function documentContent(content: string): JSONContent {
       /* Older notes can contain arbitrary plain text. */
     }
   }
+  return plainTextDocument(content)
+}
+
+export function plainTextDocument(content: string): JSONContent {
   return {
     type: 'doc',
     content: content
-      .split('\n')
+      .split(/\r\n|\n|\r/)
       .map((text) =>
         text
           ? { type: 'paragraph', content: [{ type: 'text', text }] }

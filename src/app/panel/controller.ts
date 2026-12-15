@@ -14,6 +14,7 @@ import type {
 
 export function createPanelController(storage = panelStorage) {
   const snapshot = ref<PanelSnapshot>({
+    captureCopies: false,
     palette: defaultPalette,
     theme: 'system',
     panel: initialPanel,
@@ -44,8 +45,11 @@ export function createPanelController(storage = panelStorage) {
         snapshot.value = await storage.apply(command)
         error.value = ''
       })
-      .catch(() => {
-        error.value = 'Не удалось синхронизировать настройки панели.'
+      .catch((cause: unknown) => {
+        error.value =
+          command.kind === 'capture-copies' && cause instanceof Error
+            ? cause.message
+            : 'Не удалось синхронизировать настройки панели.'
       })
       .finally(() => {
         ready.value = true
@@ -74,8 +78,13 @@ export function createPanelController(storage = panelStorage) {
   function chooseContext(context: ContextSelection) {
     return dispatch({ kind: 'context', context })
   }
+  function setCaptureCopies(enabled: boolean) {
+    return dispatch({ kind: 'capture-copies', enabled })
+  }
   return {
     state,
+    captureCopies: computed(() => snapshot.value.captureCopies),
+    setCaptureCopies,
     palette: computed(() => snapshot.value.palette),
     theme: computed(() => snapshot.value.theme),
     mode,

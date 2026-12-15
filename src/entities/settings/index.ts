@@ -24,6 +24,7 @@ export const preferencesSchema = z
     side: z.enum(['left', 'right']),
     defaultContext: z.enum(['page', 'domain', 'global', 'custom']),
     defaultGroup: z.string().transform(groupName).default(''),
+    captureCopies: z.boolean().default(false),
   })
   .refine((p) => p.defaultContext !== 'custom' || validGroup(p.defaultGroup), {
     message: 'Введите название группы.',
@@ -38,6 +39,7 @@ export const defaults: Preferences = {
   side: 'right',
   defaultContext: 'page',
   defaultGroup: '',
+  captureCopies: false,
 }
 export function panelDefaults(p: Preferences): TabPanel {
   return {

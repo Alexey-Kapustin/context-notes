@@ -1,0 +1,23 @@
+@mixin interface-font {
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+
+@mixin aligned-row($gap: null, $justify: null) {
+  display: flex;
+  align-items: center;
+  justify-content: $justify;
+  gap: $gap;
+}
+
+@mixin ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@mixin focus-outline($color, $offset) {
+  outline: 2px solid $color;
+  outline-offset: $offset;
+}
