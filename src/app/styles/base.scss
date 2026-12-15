@@ -1,0 +1,65 @@
+@use '../../shared/styles/palette';
+
+:root {
+  color-scheme: light;
+  --color-background: #{palette.color(23%, 97%)};
+  --color-foreground: #{palette.color(16%, 15%)};
+  --color-muted-foreground: #{palette.color(16%, 36%)};
+  --color-secondary: #{palette.color(26%, 91%)};
+  --color-secondary-foreground: #{palette.color(30%, 22%)};
+  --color-input-border: #{palette.color(16%, 72%)};
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #{palette.$dark-surface};
+  --color-foreground: #{palette.$dark-ink};
+  --color-muted-foreground: #{palette.$dark-muted};
+  --color-secondary: #{palette.$dark-secondary};
+  --color-secondary-foreground: #{palette.color(35%, 87%)};
+  --color-input-border: #{palette.color(16%, 43%)};
+}
+*,
+::before,
+::after,
+::file-selector-button {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+dl,
+dd,
+fieldset {
+  margin: 0;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+button,
+input,
+select,
+::file-selector-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+::file-selector-button {
+  margin-inline-end: 0.25rem;
+}
+
+body {
+  line-height: 1.5;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: system-ui, sans-serif;
+}

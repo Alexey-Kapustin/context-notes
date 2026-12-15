@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Note, NotePatch } from '@entities/note'
 import type { ResolvedContext } from '@entities/context'
 import type {
@@ -34,7 +34,11 @@ export function workspace(request: (command: Command) => Promise<Note[]>) {
     return text
   }
   const sortedNotes = computed(() =>
-    [...notes.value].sort((a, b) => b.updatedAt - a.updatedAt),
+    [...notes.value].sort(
+      (a, b) =>
+        Number(b.isFavorite) - Number(a.isFavorite) ||
+        b.updatedAt - a.updatedAt,
+    ),
   )
   const filtered = computed(() => {
     const q = search.value.trim().toLocaleLowerCase()
@@ -50,11 +54,18 @@ export function workspace(request: (command: Command) => Promise<Note[]>) {
     )
   })
   let generation = 0
+  let refreshPending = false
+  watch(busy, (value) => {
+    if (value || !refreshPending) return
+    refreshPending = false
+    if (!active.value) void load()
+  })
   function fail(e: unknown) {
     error.value = e instanceof Error ? e.message : 'Ошибка хранилища'
   }
   function clear() {
     generation++
+    refreshPending = false
     previews = new WeakMap()
     active.value = ''
     notes.value = []
@@ -85,7 +96,8 @@ export function workspace(request: (command: Command) => Promise<Note[]>) {
   }
   function receive(event: Exclude<Event, { type: 'reply' }>) {
     if (event.type === 'activated') {
-      if (!active.value && !busy.value) void load()
+      if (busy.value) refreshPending = true
+      else if (!active.value) void load()
     } else if (event.type === 'session') {
       if (!event.unlocked) {
         unlocked.value = false
@@ -140,8 +152,8 @@ export function workspace(request: (command: Command) => Promise<Note[]>) {
       }
     })
   }
-  function edit(patch: NotePatch) {
-    const n = selected.value
+  function edit(patch: NotePatch, id = active.value) {
+    const n = notes.value.find((note) => note.id === id)
     if (!n) return
     Object.assign(n, patch)
     status.value = 'saving'

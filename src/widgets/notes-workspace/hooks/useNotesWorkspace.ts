@@ -2,12 +2,44 @@ import { onBeforeUnmount, ref, watch } from 'vue'
 import { documentText } from '@features/edit-note/document'
 import { copyToClipboard } from '@infrastructure/browser/clipboard'
 import { connectWorkspace } from '@infrastructure/messaging/workspace-client'
+import { CLIPBOARD_PERMISSION } from '@infrastructure/messaging/copy-capture'
+import type { CopyCaptureState } from '@infrastructure/messaging/workspace-protocol'
 import { workspace } from '@widgets/notes-workspace/model/workspace'
 
 export function useNotesWorkspace() {
   const encrypted = new URLSearchParams(location.search).has('encrypted')
   const model = workspace((command) => client.request(command))
-  const client = connectWorkspace(model.receive)
+  const captureCopies = ref<CopyCaptureState>()
+  const requestingClipboardPermission = ref(false)
+  const captureError = ref('')
+  const client = connectWorkspace(model.receive, (state) => {
+    captureCopies.value = state
+    if (state.enabled) captureError.value = ''
+  })
+
+  async function toggleCaptureCopies() {
+    if (
+      !captureCopies.value ||
+      captureCopies.value.saving ||
+      requestingClipboardPermission.value
+    )
+      return
+    captureError.value = ''
+    if (captureCopies.value.enabled) {
+      client.setCaptureCopies(false)
+      return
+    }
+    requestingClipboardPermission.value = true
+    try {
+      if (await chrome.permissions.request(CLIPBOARD_PERMISSION))
+        client.setCaptureCopies(true)
+      else captureError.value = 'Chrome не разрешил чтение буфера обмена.'
+    } catch {
+      captureError.value = 'Не удалось запросить доступ к буферу обмена.'
+    } finally {
+      requestingClipboardPermission.value = false
+    }
+  }
 
   const deleting = ref(false)
   const tagText = ref('')
@@ -54,6 +86,10 @@ export function useNotesWorkspace() {
     deleting,
     tagText,
     copyStatus,
+    captureCopies,
+    requestingClipboardPermission,
+    captureError,
+    toggleCaptureCopies,
     changeTags,
     copyNote,
     openSecurity: client.security,

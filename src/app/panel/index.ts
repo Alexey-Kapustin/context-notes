@@ -1,6 +1,6 @@
 import { createApp, h } from 'vue'
 import FloatingPanel from '@widgets/floating-panel/FloatingPanel.vue'
-import css from '@widgets/floating-panel/panel.css?inline'
+import css from '@widgets/floating-panel/panel.scss?inline'
 import { createPanelController } from '@app/panel/controller'
 import { OPEN_PANEL } from '@infrastructure/browser/panel'
 
@@ -28,6 +28,8 @@ export function mountPanel(): void {
             theme: c.theme.value,
             activation: c.activation.value,
             mode: c.mode.value,
+            captureCopies: c.captureCopies.value,
+            setCaptureCopies: c.setCaptureCopies,
             context: c.context.value,
             selection: c.selection.value,
             onContextChange: c.chooseContext,

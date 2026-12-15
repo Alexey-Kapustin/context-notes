@@ -1,0 +1,13 @@
+@use 'sass:string';
+
+@function color($saturation, $lightness) {
+  @return string.unquote('hsl(var(--hue, 215) #{$saturation} #{$lightness})');
+}
+
+$light-surface: color(27%, 98%);
+$light-ink: color(23%, 16%);
+$dark-surface: color(16%, 14%);
+$dark-ink: color(24%, 94%);
+$dark-muted: color(16%, 73%);
+$dark-border: color(16%, 31%);
+$dark-secondary: color(16%, 20%);

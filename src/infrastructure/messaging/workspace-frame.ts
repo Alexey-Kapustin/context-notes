@@ -4,6 +4,7 @@ import {
   NOTES_PORT,
   OPEN_SECURITY,
   OPEN_NOTES_PORT,
+  type CopyCaptureState,
   type Event,
   type Request,
 } from '@infrastructure/messaging/workspace-protocol'
@@ -14,12 +15,36 @@ export function attachWorkspace(
   context: () => ResolvedContext,
   palette: () => Palette,
   encrypted: boolean,
+  captureCopies: {
+    enabled: () => boolean
+    setEnabled: (enabled: boolean) => Promise<void>
+  },
 ) {
   const { port1, port2 } = new MessageChannel()
   const origin = new URL(chrome.runtime.getURL('/')).origin
   let remote: chrome.runtime.Port | undefined
   let disposed = false
   let acknowledged = false
+  let savingCapture = false
+  function refreshCaptureCopies() {
+    if (disposed) return
+    port1.postMessage({
+      type: 'capture-copies',
+      enabled: captureCopies.enabled(),
+      saving: savingCapture,
+    } satisfies CopyCaptureState)
+  }
+  async function setCaptureCopies(enabled: boolean) {
+    if (savingCapture) return
+    savingCapture = true
+    refreshCaptureCopies()
+    try {
+      await captureCopies.setEnabled(enabled)
+    } finally {
+      savingCapture = false
+      refreshCaptureCopies()
+    }
+  }
   function connect() {
     if (remote || disposed) return
     acknowledged = false
@@ -54,6 +79,10 @@ export function attachWorkspace(
       connect()
       return
     }
+    if (data?.type === 'capture-copies' && typeof data.enabled === 'boolean') {
+      void setCaptureCopies(data.enabled)
+      return
+    }
     const request = data as Request
     if (remote) remote.postMessage(request)
     else
@@ -69,10 +98,12 @@ export function attachWorkspace(
   const refreshPalette = () =>
     port1.postMessage({ type: 'palette', palette: palette() })
   refreshPalette()
+  refreshCaptureCopies()
   refresh()
   connect()
   return {
     refreshPalette,
+    refreshCaptureCopies,
     refresh,
     activate: () => port1.postMessage({ type: 'activated' }),
     close: () => {

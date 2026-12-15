@@ -36,7 +36,8 @@
       "matches": ["http://*/*", "https://*/*"]
     }
   ],
-  "permissions": ["storage"],
+  "permissions": ["storage", "offscreen"],
+  "optional_permissions": ["clipboardRead"],
   "background": {
     "service_worker": "src/entrypoints/background/index.ts"
   },

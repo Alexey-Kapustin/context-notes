@@ -139,7 +139,9 @@ async function submit(event: SubmitEvent) {
     />
   </main>
 </template>
-<style scoped>
+<style lang="scss" scoped>
+$control-radius: 0.35rem;
+
 .security-page {
   max-width: 36rem;
   margin-inline: auto;
@@ -188,11 +190,11 @@ form > label {
   padding: 0.45rem 0.65rem;
   background: var(--color-background);
   border: 1px solid var(--color-input-border);
-  border-radius: 0.35rem;
+  border-radius: $control-radius;
 }
 .security-page :deep(button) {
   padding: 0.45rem 0.75rem;
-  border-radius: 0.35rem;
+  border-radius: $control-radius;
   background: var(--color-secondary);
   cursor: pointer;
 }

@@ -13,7 +13,8 @@ export const panelStorage = {
       type: PANEL_COMMAND,
       command,
     })
-    if (!reply?.ok) throw new Error('Не удалось получить настройки панели')
+    if (!reply?.ok)
+      throw new Error(reply?.error || 'Не удалось получить настройки панели')
     return reply.state
   },
   watch(refresh: (activated: boolean) => void): void {

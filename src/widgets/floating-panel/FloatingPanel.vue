@@ -18,6 +18,8 @@ const props = defineProps<{
   activation: number
   panel: Panel
   mode: Mode
+  captureCopies: boolean
+  setCaptureCopies: (enabled: boolean) => Promise<void>
   context: ResolvedContext
   selection: ContextSelection
   error: string
@@ -101,7 +103,7 @@ watch(open, (isOpen) => {
           <span class="dots">⠿</span> Context Notes
         </button>
         <Button
-          class="action settings-toggle"
+          class="action icon-action"
           aria-label="Настройки панели"
           aria-controls="panel-settings"
           :aria-expanded="settingsOpen"
@@ -153,6 +155,8 @@ watch(open, (isOpen) => {
         :palette="palette"
         :context="context"
         :activation="activation"
+        :capture-copies="captureCopies"
+        :set-capture-copies="setCaptureCopies"
       />
       <button
         class="resize-width"

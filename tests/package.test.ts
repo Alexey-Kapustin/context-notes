@@ -32,13 +32,27 @@ test('the package includes its module worker and content scripts', () => {
   expect(existsSync(resolve(dist, manifest.background.service_worker))).toBe(
     true,
   )
-  expect(manifest.permissions).toEqual(['storage'])
+  expect(manifest.permissions).toEqual(['storage', 'offscreen'])
+  expect(manifest.optional_permissions).toEqual(['clipboardRead'])
   expect(manifest.content_scripts[0].matches).toEqual([
     'http://*/*',
     'https://*/*',
   ])
   for (const file of manifest.content_scripts[0].js)
     expect(existsSync(resolve(dist, file))).toBe(true)
+})
+
+test('the clipboard reader is bundled as a private extension page', () => {
+  const dist = resolve('dist')
+  const manifest = JSON.parse(
+    readFileSync(resolve(dist, 'manifest.json'), 'utf8'),
+  )
+  const html = readFileSync(resolve(dist, 'clipboard.html'), 'utf8')
+  const bundle = html.match(/<script[^>]+src="\/?([^"]+)"/)?.[1]
+  expect(bundle).toBeTruthy()
+  expect(existsSync(resolve(dist, bundle!))).toBe(true)
+  for (const entry of manifest.web_accessible_resources)
+    expect(entry.resources).not.toContain('clipboard.html')
 })
 
 test('security is a bundled extension tab outside the web accessible resources', () => {
