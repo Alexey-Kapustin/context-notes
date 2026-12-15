@@ -7,6 +7,7 @@ import {
   type Mode,
 } from '@entities/panel'
 import { isSelection } from '@entities/context'
+import { readClipboardSession } from '@infrastructure/browser/system-clipboard'
 import {
   PANEL_CHANGED,
   PANEL_COMMAND,
@@ -29,9 +30,10 @@ const modes: readonly Mode[] = ['pinned', 'global', 'context']
 export function listenForPanelSession(
   api: Pick<typeof chrome, 'runtime' | 'tabs' | 'storage'>,
   db: NotesDatabase,
+  setCaptureCopies: (enabled: boolean) => Promise<void>,
   run: <T>(action: () => Promise<T>) => Promise<T> = (action) =>
     navigator.locks.request(PANEL_SETTINGS_LOCK, action),
-): { broadcast: () => Promise<void> } {
+) {
   let pending: Promise<unknown> = Promise.resolve()
   function enqueue<T>(action: () => Promise<T>) {
     const result = pending.then(action)
@@ -65,19 +67,31 @@ export function listenForPanelSession(
   ): Promise<PanelSnapshot> {
     const key = tabKey(id)
     await migratePanel(db, api.storage.local)
-    const [[preferences, stored], session] = await Promise.all([
-      db.transaction('r', db.settings, () =>
-        Promise.all([readPreferences(db), readShared(db)]),
-      ),
-      api.storage.session.get(key),
-    ])
+    const [[preferences, stored, clipboardSession], session] =
+      await Promise.all([
+        db.transaction('r', db.settings, () =>
+          Promise.all([
+            readPreferences(db),
+            readShared(db),
+            readClipboardSession(db),
+          ]),
+        ),
+        api.storage.session.get(key),
+      ])
     let shared: Shared | null = stored
     const { context: defaultContext, ...initialTab } =
       panelDefaults(preferences)
     let tab: TabPanel = isTabPanel(session[key]) ? session[key] : initialTab
     let changed = false
+    let captureCopies = Boolean(clipboardSession)
     switch (command.kind) {
       case 'read':
+        break
+      case 'capture-copies':
+        if (typeof command.enabled !== 'boolean')
+          throw new Error('Недопустимая настройка копирования')
+        await setCaptureCopies(command.enabled)
+        captureCopies = command.enabled
         break
       case 'mode': {
         if (!modes.includes(command.mode)) throw new Error('Неизвестный режим')
@@ -136,13 +150,14 @@ export function listenForPanelSession(
       default:
         throw new Error('Неизвестная команда')
     }
-    if (changed) {
-      await writeShared(db, shared)
+    if (changed) await writeShared(db, shared)
+    if (changed || command.kind === 'capture-copies') {
       void broadcast(id).catch((error) =>
         console.warn('Context Notes: сбой оповещения вкладок', error),
       )
     }
     return {
+      captureCopies,
       tab: defaultContext ? { context: defaultContext, ...tab } : tab,
       palette: preferences.palette,
       theme: preferences.theme,
@@ -164,7 +179,11 @@ export function listenForPanelSession(
     }
     void enqueue(() => run(() => apply(id, message.command))).then(
       (state) => reply({ ok: true, state }),
-      () => reply({ ok: false }),
+      (error: unknown) =>
+        reply({
+          ok: false,
+          error: error instanceof Error ? error.message : undefined,
+        }),
     )
     return true
   })
@@ -178,5 +197,9 @@ export function listenForPanelSession(
   }
   api.tabs.onRemoved.addListener(remove)
   api.tabs.onReplaced.addListener((_added, removed) => remove(removed))
-  return { broadcast }
+  return {
+    broadcast,
+    snapshot: (id: number) =>
+      enqueue(() => run(() => apply(id, { kind: 'read' }))),
+  }
 }

@@ -5,7 +5,14 @@ import { defineConfig } from 'vite'
 import manifest from '#manifest' with { type: 'json' }
 
 export default defineConfig({
-  build: { rollupOptions: { input: { workspace: 'workspace.html' } } },
+  build: {
+    rollupOptions: {
+      input: {
+        workspace: 'workspace.html',
+        clipboard: 'clipboard.html',
+      },
+    },
+  },
   resolve: { tsconfigPaths: true },
   plugins: [
     vue(),

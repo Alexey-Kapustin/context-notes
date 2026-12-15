@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: hsl(var(--hue, 215) 23% 97%);
+  --color-foreground: hsl(var(--hue, 215) 16% 15%);
+  --color-muted-foreground: hsl(var(--hue, 215) 16% 36%);
+  --color-secondary: hsl(var(--hue, 215) 26% 91%);
+  --color-secondary-foreground: hsl(var(--hue, 215) 30% 22%);
+}

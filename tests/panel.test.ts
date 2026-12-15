@@ -69,11 +69,13 @@ test('activation re-reads the current URL and shared mode without replacing the 
         mode: shared,
         palette: 'violet',
         theme: 'dark',
+        captureCopies: true,
       }),
       watch: () => {},
     })
     await c.initialized
     expect(c.palette.value).toBe('violet')
+    expect(c.captureCopies.value).toBe(true)
     expect(c.theme.value).toBe('dark')
     expect(c.context.value.id).toBe('domain:a.example')
     vi.stubGlobal('location', new URL('https://b.example/'))

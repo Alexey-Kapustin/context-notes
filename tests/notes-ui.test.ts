@@ -1,7 +1,11 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { NoteWriter, SAVE_DELAY } from '@features/edit-note/autosave'
 import { workspace } from '@widgets/notes-workspace/model/workspace'
-import { documentContent, documentText } from '@features/edit-note/document'
+import {
+  documentContent,
+  documentText,
+  plainTextDocument,
+} from '@features/edit-note/document'
 import type { Note, NotePatch } from '@entities/note'
 import { resolveContext } from '@entities/context'
 const ctx = resolveContext('https://example.test/a')
@@ -125,6 +129,38 @@ test('plain text for copying preserves paragraphs and hard breaks', () => {
     'Первая строка\nВторая строка\n\nПоследняя строка',
   )
   expect(documentText('Старая\n\nзаметка', '\n')).toBe('Старая\n\nзаметка')
+})
+
+test('captured text stays literal even when it looks like an editor document', () => {
+  const copied = '{"type":"doc","content":[]}\r\n\r\n  текст'
+  const content = JSON.stringify(plainTextDocument(copied))
+  expect(documentText(content, '\n')).toBe(
+    '{"type":"doc","content":[]}\n\n  текст',
+  )
+})
+
+test('favorites sort first, then by update time, and can be toggled from the list', async () => {
+  const fetch = vi.fn(async () => [
+    { ...initial, id: 'favorite-old', isFavorite: true },
+    { ...initial, id: 'ordinary', updatedAt: 5 },
+    { ...initial, id: 'favorite-new', isFavorite: true, updatedAt: 3 },
+  ])
+  const model = workspace(fetch)
+  model.receive({ type: 'context', context: ctx })
+  model.receive({ type: 'session', unlocked: true })
+  await Promise.resolve()
+  expect(model.filtered.value.map((n) => n.id)).toEqual([
+    'favorite-new',
+    'favorite-old',
+    'ordinary',
+  ])
+  model.edit({ isFavorite: true }, 'ordinary')
+  expect(fetch).toHaveBeenLastCalledWith({
+    op: 'edit',
+    id: 'ordinary',
+    patch: { isFavorite: true },
+  })
+  expect(model.filtered.value[0]?.id).toBe('ordinary')
 })
 
 test('activation refreshes the list but preserves an open editor', async () => {

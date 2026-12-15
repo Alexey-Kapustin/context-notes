@@ -1,6 +1,7 @@
 import {
   NOTES_PORT,
   type Command,
+  type CopyCaptureState,
   type Event,
 } from '@infrastructure/messaging/workspace-protocol'
 import { palettes, type Palette } from '@entities/settings/palettes'
@@ -8,6 +9,7 @@ import type { Note } from '@entities/note'
 
 export function connectWorkspace(
   notify: (event: Exclude<Event, { type: 'reply' }>) => void,
+  notifyCaptureCopies: (state: CopyCaptureState) => void,
 ) {
   const token = location.hash.slice(1)
   let port: MessagePort | undefined,
@@ -35,8 +37,12 @@ export function connectWorkspace(
     port.onmessage = ({
       data,
     }: {
-      data: Event | { type: 'palette'; palette: Palette }
+      data: Event | CopyCaptureState | { type: 'palette'; palette: Palette }
     }) => {
+      if (data.type === 'capture-copies') {
+        notifyCaptureCopies(data)
+        return
+      }
       if (data.type === 'palette') {
         if (Object.hasOwn(palettes, data.palette))
           document.documentElement.style.setProperty(
@@ -80,5 +86,11 @@ export function connectWorkspace(
     port?.close()
     rejectPending()
   }
-  return { request, close, security: () => port?.postMessage('security') }
+  return {
+    request,
+    close,
+    security: () => port?.postMessage('security'),
+    setCaptureCopies: (enabled: boolean) =>
+      port?.postMessage({ type: 'capture-copies', enabled }),
+  }
 }

@@ -6,6 +6,7 @@ import { Select } from '@shared/ui/select'
 import { computed, defineAsyncComponent, h } from 'vue'
 import {
   ArrowLeft,
+  ClipboardPlus,
   Copy,
   Plus,
   LockKeyhole,
@@ -30,6 +31,10 @@ const {
   deleting,
   tagText,
   copyStatus,
+  captureCopies,
+  requestingClipboardPermission,
+  captureError,
+  toggleCaptureCopies,
   changeTags,
   copyNote,
   openSecurity,
@@ -130,10 +135,31 @@ const emptyListText = computed(() => {
         <h1>
           Заметки <small>{{ notes.length }}</small>
         </h1>
-        <Button variant="primary" :disabled="busy" @click="model.create">
-          <Plus />Создать
-        </Button>
+        <div class="note-list-actions">
+          <Button
+            role="checkbox"
+            aria-label="Сохранять системный буфер обмена в открытые заметки текущего контекста"
+            :aria-checked="captureCopies?.enabled ?? false"
+            :disabled="
+              !captureCopies ||
+              captureCopies.saving ||
+              requestingClipboardPermission
+            "
+            :title="
+              captureCopies?.enabled
+                ? 'Выключить сохранение из системного буфера обмена'
+                : 'Сохранять текст из системного буфера в открытые заметки текущего контекста'
+            "
+            @click="toggleCaptureCopies"
+          >
+            <ClipboardPlus aria-hidden="true" />
+          </Button>
+          <Button variant="primary" :disabled="busy" @click="model.create">
+            <Plus />Создать
+          </Button>
+        </div>
       </div>
+      <p v-if="captureError" class="error" role="alert">{{ captureError }}</p>
       <div class="filters">
         <label class="search"
           ><Search /><Input
@@ -159,9 +185,7 @@ const emptyListText = computed(() => {
       <ul v-if="filtered.length" class="list">
         <li v-for="n in filtered" :key="n.id">
           <Button class="note-open" :disabled="busy" @click="active = n.id">
-            <strong
-              >{{ n.title || 'Без названия' }} <Star v-if="n.isFavorite"
-            /></strong>
+            <strong>{{ n.title || 'Без названия' }}</strong>
             <span v-if="n.content" class="preview">{{
               model.previewText(n)
             }}</span><small v-if="n.tags.length">{{
@@ -169,7 +193,17 @@ const emptyListText = computed(() => {
             }}</small>
           </Button>
           <Button
-            class="note-copy"
+            class="note-action"
+            aria-label="Избранное"
+            title="Избранное"
+            :aria-pressed="n.isFavorite"
+            :disabled="busy"
+            @click="model.edit({ isFavorite: !n.isFavorite }, n.id)"
+          >
+            <Star />
+          </Button>
+          <Button
+            class="note-action"
             aria-label="Скопировать текст заметки"
             title="Скопировать текст заметки"
             :disabled="busy"

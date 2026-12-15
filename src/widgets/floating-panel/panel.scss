@@ -1,0 +1,289 @@
+@use '../../shared/styles/palette';
+@use '../../shared/styles/mixins';
+
+$control-radius: 7px;
+$panel-border: 1px solid palette.color(16%, 81%);
+$settings-padding: 10px 16px;
+
+:host {
+  all: initial;
+}
+aside {
+  color-scheme: light;
+  box-sizing: border-box;
+  pointer-events: auto;
+  color: palette.$light-ink;
+  text-align: left;
+  direction: ltr;
+  background: palette.$light-surface;
+  border: $panel-border;
+  border-radius: 15px;
+  max-width: 100vw;
+  max-height: 100vh;
+  @include mixins.interface-font;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: auto;
+  box-shadow: 0 6px 25px #142c2426;
+}
+aside.open {
+  animation: 0.16s ease-out appear;
+  padding-bottom: 12px;
+
+  &.resize-from-top {
+    padding-top: 12px;
+    padding-bottom: 0;
+  }
+}
+aside.custom-height {
+  display: flex;
+  flex-direction: column;
+
+  iframe {
+    flex: 1;
+    min-height: min(96px, 30vh);
+  }
+}
+.custom-height header {
+  flex: none;
+}
+.custom-height section {
+  min-height: 0;
+  overflow: auto;
+}
+@keyframes appear {
+  0% {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  aside.open {
+    animation: none;
+  }
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button {
+  background: 0 0;
+  border: 0;
+}
+button:focus-visible,
+select:focus-visible {
+  @include mixins.focus-outline(palette.color(56%, 33%), -3px);
+}
+.launcher {
+  @include mixins.aligned-row(8px);
+  padding: 8px 13px 8px 8px;
+  font-weight: 600;
+}
+.mark {
+  color: #fff;
+  background: palette.color(42%, 24%);
+  border-radius: 8px;
+  padding: 2px 7px;
+}
+header {
+  background: palette.color(20%, 94%);
+  border-bottom: 1px solid palette.color(16%, 86%);
+  @include mixins.aligned-row;
+  padding: 8px;
+}
+.handle {
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  flex: 1;
+  min-width: 0;
+  font-weight: 650;
+  @include mixins.ellipsis;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+.dots {
+  color: palette.color(16%, 45%);
+}
+.action {
+  border-radius: $control-radius;
+  width: 30px;
+  height: 30px;
+  font-size: 20px;
+}
+.icon-action {
+  display: grid;
+  place-items: center;
+}
+.action:hover,
+.launcher:hover {
+  background: palette.color(18%, 90%);
+}
+small,
+label,
+.contexts details {
+  color: palette.color(16%, 36%);
+}
+h2 {
+  overflow-wrap: anywhere;
+  max-height: 5.4em;
+  margin: 2px 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow: auto;
+}
+label {
+  @include mixins.aligned-row(8px, space-between);
+  flex-wrap: wrap;
+}
+select {
+  background: #fff;
+  border: $panel-border;
+  border-radius: $control-radius;
+  max-width: 100%;
+  padding: 5px;
+}
+.resize-width,
+.resize-height {
+  touch-action: none;
+  padding: 0;
+  position: absolute;
+
+  &::after {
+    content: '';
+    background: palette.color(16%, 77%);
+    position: absolute;
+  }
+}
+.resize-width {
+  cursor: ew-resize;
+  width: 9px;
+  top: 15%;
+  bottom: 15%;
+
+  &::after {
+    width: 2px;
+    height: 20%;
+    top: 40%;
+    left: 3px;
+  }
+
+  &.right {
+    left: 0;
+  }
+
+  &.left {
+    right: 0;
+  }
+}
+.resize-height {
+  cursor: ns-resize;
+  height: 12px;
+  left: 15%;
+  right: 15%;
+  bottom: 0;
+
+  .resize-from-top & {
+    top: 0;
+    bottom: auto;
+  }
+
+  &::after {
+    width: 20%;
+    height: 2px;
+    left: 40%;
+    top: 5px;
+  }
+}
+.contexts {
+  gap: 8px;
+  display: grid;
+
+  details {
+    font-size: 13px;
+
+    label {
+      justify-content: flex-start;
+      margin-top: 5px;
+    }
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  form input {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+  }
+
+  button {
+    text-align: left;
+    padding: 4px;
+    text-decoration: underline;
+  }
+}
+aside iframe {
+  color-scheme: inherit;
+  background: palette.$light-surface;
+  border: 0;
+  width: 100%;
+  height: min(53vh, 460px);
+  min-height: 180px;
+  display: block;
+}
+.panel-settings {
+  display: grid;
+  gap: 8px;
+  padding: $settings-padding;
+}
+.panel-error {
+  margin: 0;
+  padding: $settings-padding;
+}
+aside .action:is([aria-pressed='true'], [aria-expanded='true']) {
+  background: palette.color(54%, 31%);
+  color: white;
+}
+
+aside[data-theme='dark'] {
+  color-scheme: dark;
+  color: palette.$dark-ink;
+  background: palette.$dark-surface;
+  border-color: palette.$dark-border;
+
+  header,
+  .action:hover,
+  .launcher:hover {
+    background: palette.$dark-secondary;
+    border-color: palette.$dark-border;
+  }
+
+  small,
+  label,
+  .contexts details {
+    color: palette.$dark-muted;
+  }
+
+  select {
+    background: palette.color(16%, 18%);
+    border-color: palette.$dark-border;
+  }
+
+  iframe {
+    background: palette.$dark-surface;
+  }
+
+  .action:is([aria-pressed='true'], [aria-expanded='true']) {
+    background: palette.color(48%, 72%);
+    color: #172019;
+  }
+}

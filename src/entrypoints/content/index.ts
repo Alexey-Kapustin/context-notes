@@ -1,4 +1,5 @@
 import { mountPanel } from '@app/panel'
+import { CLIPBOARD_TAB_URL } from '@infrastructure/messaging/copy-capture'
 import {
   REFRESH_REGISTRATION,
   registerDocument,
@@ -11,10 +12,12 @@ function register(): void {
 }
 
 chrome.runtime.onMessage.addListener((message: unknown, sender, respond) => {
-  if (sender.id === chrome.runtime.id && message === REFRESH_REGISTRATION) {
+  if (sender.id !== chrome.runtime.id) return
+  if (message === REFRESH_REGISTRATION) {
     register()
     respond({ ok: true })
   }
+  if (message === CLIPBOARD_TAB_URL) respond(location.href)
 })
 
 window.addEventListener('pageshow', (event) => {

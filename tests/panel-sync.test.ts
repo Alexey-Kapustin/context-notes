@@ -58,6 +58,14 @@ function worker(
   listenForPanelSession(
     api as unknown as Parameters<typeof listenForPanelSession>[0],
     db,
+    async (enabled) => {
+      if (enabled)
+        await db.settings.put({
+          key: 'systemClipboardSession',
+          value: 'session',
+        })
+      else await db.settings.delete('systemClipboardSession')
+    },
     (action) => action(),
   )
   function command(
@@ -172,7 +180,10 @@ test('restores previous settings and rejects malformed writes and subframes', as
 
 test('migrates shared geometry once and reads defaults for tabs without saved state', async () => {
   const w = worker()
-  expect((await w.command(1, { kind: 'read' })).palette).toBe('blue')
+  expect(await w.command(1, { kind: 'read' })).toMatchObject({
+    palette: 'blue',
+    captureCopies: false,
+  })
   await writePreferences(w.db, {
     ...defaults,
     palette: 'green',
@@ -186,11 +197,27 @@ test('migrates shared geometry once and reads defaults for tabs without saved st
     tab: { context: { type: 'domain' } },
     palette: 'green',
     theme: 'dark',
+    captureCopies: false,
   })
   await w.storage.local.set({ 'panel.pinned': { ...initialPanel, width: 490 } })
   expect(await readShared(w.db)).toBeNull()
   await w.command(2, { kind: 'mode', mode: 'global' })
   expect(await readShared(w.db)).toEqual({ mode: 'global' })
+})
+
+test('the header copy toggle persists and notifies other tabs', async () => {
+  const w = worker()
+  expect(
+    (await w.command(1, { kind: 'capture-copies', enabled: true }))
+      .captureCopies,
+  ).toBe(true)
+  expect(w.send).toHaveBeenCalledWith(2, PANEL_CHANGED, { frameId: 0 })
+  expect((await w.command(2, { kind: 'read' })).captureCopies).toBe(true)
+  expect(
+    (await w.command(2, { kind: 'capture-copies', enabled: false }))
+      .captureCopies,
+  ).toBe(false)
+  expect((await w.command(1, { kind: 'read' })).captureCopies).toBe(false)
 })
 
 test('changing the default updates tabs with saved geometry and preserves explicit contexts', async () => {

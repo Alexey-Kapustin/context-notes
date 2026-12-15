@@ -11,6 +11,8 @@ const props = defineProps<{
   context: ResolvedContext
   palette: Palette
   activation: number
+  captureCopies: boolean
+  setCaptureCopies: (enabled: boolean) => Promise<void>
 }>()
 const address = workspaceAddress(props.encrypted)
 const frame = ref<HTMLIFrameElement>()
@@ -24,6 +26,10 @@ function attach() {
       () => props.context,
       () => props.palette,
       props.encrypted,
+      {
+        enabled: () => props.captureCopies,
+        setEnabled: (enabled) => props.setCaptureCopies(enabled),
+      },
     )
 }
 watch(
@@ -37,6 +43,10 @@ watch(
 watch(
   () => props.palette,
   () => bridge?.refreshPalette(),
+)
+watch(
+  () => props.captureCopies,
+  () => bridge?.refreshCaptureCopies(),
 )
 onBeforeUnmount(() => bridge?.close())
 </script>
