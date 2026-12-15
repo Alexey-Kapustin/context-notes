@@ -13,8 +13,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -27,7 +27,7 @@ jobs:
       - if: github.ref_type == 'tag'
         run: python3 scripts/package-release.py "$GITHUB_REF_NAME"
       - if: github.ref_type == 'tag'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: extension-release
           path: release/*.zip
@@ -42,7 +42,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: extension-release
       - name: Publish GitHub release
@@ -50,6 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
+          title="Context Notes $version"
           archive="context-notes-$version.zip"
           if [[ ! -s "$archive" ]]; then
             echo "Missing or empty release archive: $archive" >&2
@@ -58,6 +59,7 @@ jobs:
 
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null; then
             gh release upload "$GITHUB_REF_NAME" "$archive" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$title"
             exit
           fi
 
@@ -67,4 +69,4 @@ jobs:
 
           Для обновления распакуйте новую версию в ту же папку, нажмите кнопку перезагрузки на карточке Context Notes и обновите открытые страницы. Так сохранятся ваши локальные заметки.
           END
-          gh release create "$GITHUB_REF_NAME" "$archive" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Context Notes $version" --notes-file "$RUNNER_TEMP/installation.md"
+          gh release create "$GITHUB_REF_NAME" "$archive" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" --notes-file "$RUNNER_TEMP/installation.md"
