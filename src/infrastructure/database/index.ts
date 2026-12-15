@@ -1,3 +1,3 @@
-export { NotesDatabase, DATABASE_NAME } from './schema'
-export { DexieNoteRepository } from './note-repository'
-export { DatabaseIntegrityError } from './record-cipher'
+export { NotesDatabase, DATABASE_NAME } from '@infrastructure/database/schema'
+export { DexieNoteRepository } from '@infrastructure/database/note-repository'
+export { DatabaseIntegrityError } from '@infrastructure/database/record-cipher'

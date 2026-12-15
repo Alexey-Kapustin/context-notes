@@ -1,14 +1,14 @@
 import {
   noteContextSchema,
   type NoteContext,
-} from '../../entities/context/note-context'
+} from '@entities/context/note-context'
 import {
   noteSchema,
   assertNoteUpdate,
   NoteRepositoryError,
   type Note,
   type NoteRepository,
-} from '../../entities/note'
+} from '@entities/note'
 
 export class MemoryNoteRepository implements NoteRepository {
   private readonly notes = new Map<string, Note>()

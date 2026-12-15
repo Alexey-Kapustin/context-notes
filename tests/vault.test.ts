@@ -1,19 +1,19 @@
 import 'fake-indexeddb/auto'
-import { OpenNoteRepository } from '../src/infrastructure/database/open-notes'
-import { createNotesService } from '../src/features/manage-notes'
+import { OpenNoteRepository } from '@infrastructure/database/open-notes'
+import { createNotesService } from '@features/manage-notes'
 import { afterEach, test, expect, vi } from 'vitest'
-import { NotesDatabase } from '../src/infrastructure/database'
-import { Vault, type VaultState } from '../src/infrastructure/crypto/vault'
-import { resolveContext } from '../src/entities/context'
-import { defaults } from '../src/entities/settings'
-import { initialPanel } from '../src/entities/panel'
+import { NotesDatabase } from '@infrastructure/database'
+import { Vault, type VaultState } from '@infrastructure/crypto/vault'
+import { resolveContext } from '@entities/context'
+import { defaults } from '@entities/settings'
+import { initialPanel } from '@entities/panel'
 import {
   readPreferences,
   writePreferences,
   readShared,
   writeShared,
-} from '../src/infrastructure/database/settings'
-import { MIN_ITERATIONS } from '../src/infrastructure/crypto/password'
+} from '@infrastructure/database/settings'
+import { MIN_ITERATIONS } from '@infrastructure/crypto/password'
 
 const instances: { db: NotesDatabase; vault: Vault }[] = []
 function setup(timeout?: number) {

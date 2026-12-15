@@ -2,18 +2,19 @@ import {
   defaultSelection,
   resolveContext,
   type ContextSelection,
-} from '../../entities/context'
+} from '@entities/context'
 import { computed, ref } from 'vue'
-import { initialPanel, type Mode, type Panel } from '../../entities/panel'
-import { panelStorage } from '../../infrastructure/browser/panel'
+import { initialPanel, type Mode, type Panel } from '@entities/panel'
+import { defaultPalette } from '@entities/settings/palettes'
+import { panelStorage } from '@infrastructure/browser/panel'
 import type {
   PanelCommand,
   PanelSnapshot,
-} from '../../infrastructure/messaging/panel-sync'
+} from '@infrastructure/messaging/panel-sync'
 
 export function createPanelController(storage = panelStorage) {
   const snapshot = ref<PanelSnapshot>({
-    palette: 'green',
+    palette: defaultPalette,
     theme: 'system',
     panel: initialPanel,
     tab: initialPanel,

@@ -19,11 +19,15 @@ export function documentContent(content: string): JSONContent {
       ),
   }
 }
-export function documentText(content: string): string {
+export function documentText(content: string, blockSeparator = ' '): string {
   function text(node: JSONContent): string {
     if (typeof node?.text === 'string') return node.text
+    if (node?.type === 'hardBreak') return blockSeparator
+    const inline = ['paragraph', 'heading', 'codeBlock'].includes(
+      node?.type ?? '',
+    )
     return Array.isArray(node?.content)
-      ? node.content.map(text).join(node.type === 'paragraph' ? '' : ' ')
+      ? node.content.map(text).join(inline ? '' : blockSeparator)
       : ''
   }
   return text(documentContent(content))

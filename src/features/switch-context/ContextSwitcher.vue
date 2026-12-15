@@ -7,7 +7,7 @@ import {
   type ContextSelection,
   type ContextType,
   type UrlRules,
-} from '../../entities/context'
+} from '@entities/context'
 const props = defineProps<{
   selection: ContextSelection
   forcedGlobal: boolean

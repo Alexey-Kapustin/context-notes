@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Preferences } from '../../entities/settings'
-import SettingsPanel from './SettingsPanel.vue'
+import type { Preferences } from '@entities/settings'
+import SettingsPanel from '@pages/security/SettingsPanel.vue'
 import { ref, watch } from 'vue'
-import type { VaultState } from '../../infrastructure/crypto/vault'
+import type { VaultState } from '@infrastructure/crypto/vault'
 const props = defineProps<{
   state: VaultState | 'waiting' | 'error'
   formVersion: number

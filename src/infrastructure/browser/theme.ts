@@ -1,4 +1,4 @@
-import type { Theme } from '../../entities/settings'
+import type { Theme } from '@entities/settings'
 
 export function watchTheme(
   theme: () => Theme,

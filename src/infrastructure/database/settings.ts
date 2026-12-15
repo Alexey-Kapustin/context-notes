@@ -1,12 +1,12 @@
-import { isPanel } from '../../entities/panel'
+import { geometry, isPanel } from '@entities/panel'
 import {
   defaults,
   preferencesSchema,
   sharedSchema,
   type Preferences,
   type Shared,
-} from '../../entities/settings'
-import type { NotesDatabase } from './schema'
+} from '@entities/settings'
+import type { NotesDatabase } from '@infrastructure/database/schema'
 
 export async function readPreferences(db: NotesDatabase): Promise<Preferences> {
   const rows = await db.settings.bulkGet(Object.keys(defaults))
@@ -50,8 +50,7 @@ function legacyShared(values: Record<string, unknown>): Shared | null {
       panel = value.panel
   }
   if (!isPanel(panel)) return null
-  const { width, position, visibility } = panel
-  return { mode: 'pinned', panel: { width, position, visibility } }
+  return { mode: 'pinned', panel: geometry(panel) }
 }
 
 export async function migratePanel(

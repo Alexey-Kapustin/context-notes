@@ -1,21 +1,18 @@
 import 'fake-indexeddb/auto'
-import { NotesDatabase } from '../src/infrastructure/database/schema'
-import {
-  readShared,
-  writePreferences,
-} from '../src/infrastructure/database/settings'
-import { defaults } from '../src/entities/settings'
+import { NotesDatabase } from '@infrastructure/database'
+import { readShared, writePreferences } from '@infrastructure/database/settings'
+import { defaults } from '@entities/settings'
 import { afterEach, expect, test, vi } from 'vitest'
-import { listenForPanelSession } from '../src/infrastructure/browser/panel-session'
+import { listenForPanelSession } from '@infrastructure/browser/panel-session'
 import {
   PANEL_CHANGED,
   PANEL_COMMAND,
   TAB_ACTIVATED,
   type PanelCommand,
   type PanelSnapshot,
-} from '../src/infrastructure/messaging/panel-sync'
-import { initialPanel } from '../src/entities/panel'
-import { defaultSelection } from '../src/entities/context'
+} from '@infrastructure/messaging/panel-sync'
+import { initialPanel } from '@entities/panel'
+import { defaultSelection } from '@entities/context'
 
 function area() {
   const rows: Record<string, unknown> = {}
@@ -39,7 +36,7 @@ afterEach(async () => {
 })
 function worker(
   storage = { session: area(), local: area() },
-  name = crypto.randomUUID(),
+  name: string = crypto.randomUUID(),
 ) {
   const db = new NotesDatabase(name)
   databases.add(db)
@@ -99,7 +96,11 @@ test('concurrent pinned patches merge, survive worker replacement and retain per
     group: 'Private',
   }
   await a.command(1, { kind: 'context', context })
-  await a.command(2, { kind: 'patch', pinned: false, patch: { width: 310 } })
+  await a.command(2, {
+    kind: 'patch',
+    pinned: false,
+    patch: { width: 310, height: 420 },
+  })
   await a.command(1, { kind: 'mode', mode: 'pinned' })
   const position = {
     ...initialPanel.position,
@@ -113,12 +114,14 @@ test('concurrent pinned patches merge, survive worker replacement and retain per
       pinned: true,
       patch: { width: 450, visibility: 'open' },
     }),
+    a.command(1, { kind: 'patch', pinned: true, patch: { height: 640 } }),
   ])
   const after = worker(a.storage, a.db.name)
   const read = { kind: 'read' } as const
   expect((await after.command(2, read)).panel).toEqual({
     position,
     width: 450,
+    height: 640,
     visibility: 'open',
   })
   expect((await after.command(1, read)).tab.context).toEqual(context)
@@ -127,18 +130,23 @@ test('concurrent pinned patches merge, survive worker replacement and retain per
   await after.command(2, { kind: 'patch', pinned: true, patch: { width: 599 } })
   expect(await after.command(2, read)).toMatchObject({
     mode: 'global',
-    panel: { width: 310 },
+    panel: { width: 310, height: 420 },
   })
   await after.command(2, { kind: 'mode', mode: 'context' })
   expect(await after.command(1, read)).toMatchObject({
     mode: 'context',
     tab: { context },
+    panel: { height: 640 },
   })
   expect(a.send).toHaveBeenCalledWith(2, PANEL_CHANGED, { frameId: 0 })
   after.activate({ tabId: 2, windowId: 1 })
   expect(after.send).toHaveBeenCalledWith(2, TAB_ACTIVATED, { frameId: 0 })
   after.remove(1, { windowId: 1, isWindowClosing: false })
   expect((await after.command(1, read)).tab).toEqual(initialPanel)
+  await after.command(1, { kind: 'mode', mode: 'pinned' })
+  expect(
+    (await after.command(2, { kind: 'mode', mode: 'context' })).panel.height,
+  ).toBeUndefined()
 })
 test('restores previous settings and rejects malformed writes and subframes', async () => {
   const w = worker()
@@ -154,6 +162,9 @@ test('restores previous settings and rejects malformed writes and subframes', as
     w.command(2, { kind: 'patch', pinned: true, patch: { width: -1 } }),
   ).rejects.toThrow()
   await expect(
+    w.command(2, { kind: 'patch', pinned: true, patch: { height: Infinity } }),
+  ).rejects.toThrow()
+  await expect(
     w.command(2, { kind: 'mode', mode: 'context' }, 1),
   ).rejects.toThrow()
   expect((await w.command(2, { kind: 'read' })).panel.width).toBe(490)
@@ -161,8 +172,10 @@ test('restores previous settings and rejects malformed writes and subframes', as
 
 test('migrates shared geometry once and reads defaults for tabs without saved state', async () => {
   const w = worker()
+  expect((await w.command(1, { kind: 'read' })).palette).toBe('blue')
   await writePreferences(w.db, {
     ...defaults,
+    palette: 'green',
     width: 425,
     side: 'left',
     defaultContext: 'domain',
@@ -171,6 +184,7 @@ test('migrates shared geometry once and reads defaults for tabs without saved st
   expect(await w.command(1, { kind: 'read' })).toMatchObject({
     panel: { width: 425, position: { side: 'left' } },
     tab: { context: { type: 'domain' } },
+    palette: 'green',
     theme: 'dark',
   })
   await w.storage.local.set({ 'panel.pinned': { ...initialPanel, width: 490 } })

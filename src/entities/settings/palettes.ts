@@ -9,3 +9,4 @@ export const palettes = {
   amber: { label: 'Янтарный', hue: 46 },
 } as const
 export type Palette = keyof typeof palettes
+export const defaultPalette: Palette = 'blue'

@@ -2,7 +2,7 @@ import {
   REFRESH_REGISTRATION,
   isRegistration,
   type RegistrationReply,
-} from '../messaging/registration'
+} from '@infrastructure/messaging/registration'
 
 const tabKey = (tabId: number): string => `tab:${tabId}`
 

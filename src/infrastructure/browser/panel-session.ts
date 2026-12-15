@@ -1,32 +1,29 @@
-import { panelDefaults, type Shared } from '../../entities/settings'
+import { panelDefaults, type Shared } from '@entities/settings'
 import {
+  geometry,
   isPanel,
   isTabPanel,
-  type Panel,
   type TabPanel,
   type Mode,
-} from '../../entities/panel'
-import { isSelection } from '../../entities/context'
+} from '@entities/panel'
+import { isSelection } from '@entities/context'
 import {
   PANEL_CHANGED,
   PANEL_COMMAND,
   TAB_ACTIVATED,
   type PanelCommand,
   type PanelSnapshot,
-} from '../messaging/panel-sync'
-import type { NotesDatabase } from '../database/schema'
+} from '@infrastructure/messaging/panel-sync'
+import type { NotesDatabase } from '@infrastructure/database/schema'
 import {
   migratePanel,
   PANEL_SETTINGS_LOCK,
   readPreferences,
   readShared,
   writeShared,
-} from '../database/settings'
+} from '@infrastructure/database/settings'
 
 const tabKey = (id: number) => `panel.tab.${id}`
-function geometry({ width, position, visibility }: Panel): Panel {
-  return { width, position, visibility }
-}
 const modes: readonly Mode[] = ['pinned', 'global', 'context']
 
 export function listenForPanelSession(
@@ -91,7 +88,11 @@ export function listenForPanelSession(
           }
         else {
           if (shared?.mode === 'pinned')
-            tab = { ...tab, ...geometry(shared.panel), mode: command.mode }
+            tab = {
+              ...geometry(shared.panel),
+              mode: command.mode,
+              ...(tab.context ? { context: tab.context } : {}),
+            }
           else tab = { ...tab, mode: command.mode }
           await api.storage.session.set({ [key]: tab })
           shared = { mode: command.mode }
@@ -110,7 +111,7 @@ export function listenForPanelSession(
           !command.patch ||
           typeof command.pinned !== 'boolean' ||
           Object.keys(command.patch).some(
-            (k) => !['width', 'position', 'visibility'].includes(k),
+            (k) => !['width', 'height', 'position', 'visibility'].includes(k),
           )
         )
           throw new Error('Недопустимые настройки')

@@ -1,11 +1,11 @@
 import { computed, ref } from 'vue'
-import type { Note, NotePatch } from '../../entities/note'
-import type { ResolvedContext } from '../../entities/context'
+import type { Note, NotePatch } from '@entities/note'
+import type { ResolvedContext } from '@entities/context'
 import type {
   Command,
   Event,
-} from '../../infrastructure/messaging/workspace-protocol'
-import { documentText } from '../../features/edit-note/document'
+} from '@infrastructure/messaging/workspace-protocol'
+import { documentText } from '@features/edit-note/document'
 
 export function workspace(request: (command: Command) => Promise<Note[]>) {
   const unlocked = ref(false),
@@ -24,20 +24,30 @@ export function workspace(request: (command: Command) => Promise<Note[]>) {
   const tags = computed(() =>
     [...new Set(notes.value.flatMap((n) => n.tags))].sort(),
   )
+  let previews = new WeakMap<Note, { content: string; text: string }>()
+  function previewText(note: Note) {
+    const { content } = note
+    const cached = previews.get(note)
+    if (cached?.content === content) return cached.text
+    const text = documentText(content)
+    previews.set(note, { content, text })
+    return text
+  }
+  const sortedNotes = computed(() =>
+    [...notes.value].sort((a, b) => b.updatedAt - a.updatedAt),
+  )
   const filtered = computed(() => {
     const q = search.value.trim().toLocaleLowerCase()
-    return notes.value
-      .filter(
-        (n) =>
-          (!favorites.value || n.isFavorite) &&
-          (!tag.value || n.tags.includes(tag.value)) &&
-          (!q ||
-            [n.title, documentText(n.content), ...n.tags]
-              .join(' ')
-              .toLocaleLowerCase()
-              .includes(q)),
-      )
-      .sort((a, b) => b.updatedAt - a.updatedAt)
+    return sortedNotes.value.filter(
+      (n) =>
+        (!favorites.value || n.isFavorite) &&
+        (!tag.value || n.tags.includes(tag.value)) &&
+        (!q ||
+          [n.title, previewText(n), ...n.tags]
+            .join(' ')
+            .toLocaleLowerCase()
+            .includes(q)),
+    )
   })
   let generation = 0
   function fail(e: unknown) {
@@ -45,6 +55,7 @@ export function workspace(request: (command: Command) => Promise<Note[]>) {
   }
   function clear() {
     generation++
+    previews = new WeakMap()
     active.value = ''
     notes.value = []
     search.value = ''
@@ -177,6 +188,7 @@ export function workspace(request: (command: Command) => Promise<Note[]>) {
     status,
     selected,
     filtered,
+    previewText,
     receive,
     load,
     create,

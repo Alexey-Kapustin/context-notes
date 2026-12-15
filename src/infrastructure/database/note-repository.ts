@@ -2,18 +2,27 @@ import Dexie from 'dexie'
 import {
   noteContextSchema,
   type NoteContext,
-} from '../../entities/context/note-context'
+} from '@entities/context/note-context'
 import {
   noteSchema,
   NoteRepositoryError,
   assertNoteUpdate,
   type Note,
   type NoteRepository,
-} from '../../entities/note'
-import { type NoteRow, type NotesDatabase } from './schema'
-import { RecordCipher, DatabaseIntegrityError } from './record-cipher'
+} from '@entities/note'
+import {
+  type NoteRow,
+  type NotesDatabase,
+} from '@infrastructure/database/schema'
+import {
+  RecordCipher,
+  DatabaseIntegrityError,
+} from '@infrastructure/database/record-cipher'
 
-import { contextIdentity, noteIdentity } from './record-identity'
+import {
+  contextIdentity,
+  noteIdentity,
+} from '@infrastructure/database/record-identity'
 
 export class DexieNoteRepository implements NoteRepository {
   private readonly db: NotesDatabase

@@ -1,17 +1,17 @@
-import { openActivePanel, openPanel } from '../../infrastructure/browser/panel'
-import { PREFERENCES_CHANGED } from '../../infrastructure/messaging/panel-sync'
-import { createNotesService } from '../../features/manage-notes'
-import { OpenNoteRepository } from '../../infrastructure/database/open-notes'
-import { serveWorkspaces } from '../../infrastructure/messaging/workspace-owner'
+import { openActivePanel, openPanel } from '@infrastructure/browser/panel'
+import { PREFERENCES_CHANGED } from '@infrastructure/messaging/panel-sync'
+import { createNotesService } from '@features/manage-notes'
+import { OpenNoteRepository } from '@infrastructure/database/open-notes'
+import { serveWorkspaces } from '@infrastructure/messaging/workspace-owner'
 import {
   FLUSH_OPEN_NOTES,
   OPEN_NOTES_PORT,
   OPEN_SECURITY,
-} from '../../infrastructure/messaging/workspace-protocol'
-import { NotesDatabase } from '../../infrastructure/database/schema'
-import { startExtensionCore } from '../../infrastructure/browser/core'
+} from '@infrastructure/messaging/workspace-protocol'
+import { NotesDatabase } from '@infrastructure/database/schema'
+import { startExtensionCore } from '@infrastructure/browser/core'
 
-import { listenForPanelSession } from '../../infrastructure/browser/panel-session'
+import { listenForPanelSession } from '@infrastructure/browser/panel-session'
 
 startExtensionCore(chrome)
 

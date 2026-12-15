@@ -5,11 +5,11 @@ import {
   NotesDatabase,
   DexieNoteRepository,
   DatabaseIntegrityError,
-} from '../src/infrastructure/database'
-import { RecordCipher } from '../src/infrastructure/database/record-cipher'
-import { createNotesService } from '../src/features/manage-notes'
-import { resolveContext, defaultSelection } from '../src/entities/context'
-import { createNoteContext } from '../src/entities/context/note-context'
+} from '@infrastructure/database'
+import { RecordCipher } from '@infrastructure/database/record-cipher'
+import { createNotesService } from '@features/manage-notes'
+import { resolveContext, defaultSelection } from '@entities/context'
+import { createNoteContext } from '@entities/context/note-context'
 
 const databases = new Set<string>()
 const connections: Dexie[] = []

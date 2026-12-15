@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { validGroup, type ResolvedContext } from './index'
+import { validGroup, type ResolvedContext } from '@entities/context/index'
 
 function isPageAddress(address: string): boolean {
   try {

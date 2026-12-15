@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest'
-import { startExtensionCore } from '../src/infrastructure/browser/core'
+import { startExtensionCore } from '@infrastructure/browser/core'
 import {
   REGISTER_DOCUMENT,
   REFRESH_REGISTRATION,
-} from '../src/infrastructure/messaging/registration'
+} from '@infrastructure/messaging/registration'
 
 function setup(records = new Map<string, string>()) {
   const receive =

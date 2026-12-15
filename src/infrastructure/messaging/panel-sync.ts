@@ -1,6 +1,6 @@
-import type { Palette, Theme } from '../../entities/settings'
-import type { ContextSelection } from '../../entities/context'
-import type { Mode, Panel, TabPanel } from '../../entities/panel'
+import type { Palette, Theme } from '@entities/settings'
+import type { ContextSelection } from '@entities/context'
+import type { Mode, Panel, TabPanel } from '@entities/panel'
 
 export const PANEL_COMMAND = 'context-notes/panel/command'
 export const PREFERENCES_CHANGED = 'context-notes/preferences/changed'

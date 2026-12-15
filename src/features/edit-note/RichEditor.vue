@@ -13,7 +13,7 @@ import {
   Link,
   Code,
 } from '@lucide/vue'
-import { documentContent } from './document'
+import { documentContent } from '@features/edit-note/document'
 const props = defineProps<{ value: string }>()
 const emit = defineEmits<{ change: [string] }>()
 const markdown = ref(false),

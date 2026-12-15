@@ -4,7 +4,7 @@ import {
   TAB_ACTIVATED,
   type PanelCommand,
   type PanelSnapshot,
-} from '../messaging/panel-sync'
+} from '@infrastructure/messaging/panel-sync'
 
 export const OPEN_PANEL = 'context-notes/panel/open'
 export const panelStorage = {

@@ -1,5 +1,5 @@
-import type { NoteContext } from '../context/note-context'
-import type { Note } from './model'
+import type { NoteContext } from '@entities/context/note-context'
+import type { Note } from '@entities/note/model'
 
 export class NoteRepositoryError extends Error {
   readonly code: 'not-found' | 'conflict'

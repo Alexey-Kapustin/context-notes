@@ -1,4 +1,4 @@
-import { isSelection, type ContextSelection } from '../context'
+import { isSelection, type ContextSelection } from '@entities/context'
 export type Mode = 'context' | 'global' | 'pinned'
 export type Visibility = 'open' | 'collapsed' | 'closed'
 export type Position = {
@@ -9,6 +9,7 @@ export type Position = {
 }
 export interface Panel {
   width: number
+  height?: number
   visibility: Visibility
   position: Position
 }
@@ -18,6 +19,7 @@ export interface TabPanel extends Panel {
 }
 export const MIN_WIDTH = 260
 export const MAX_WIDTH = 600
+export const MIN_HEIGHT = 260
 export const initialPanel: TabPanel = {
   width: 340,
   visibility: 'collapsed',
@@ -26,6 +28,19 @@ export const initialPanel: TabPanel = {
 }
 export const clamp = (n: number, max: number, min = 0): number =>
   Math.max(min, Math.min(n, max))
+export function geometry({
+  width,
+  height,
+  position,
+  visibility,
+}: Panel): Panel {
+  return {
+    width,
+    ...(height === undefined ? {} : { height }),
+    position,
+    visibility,
+  }
+}
 export function placement(
   position: Position,
   w: number,
@@ -78,6 +93,8 @@ export function isPanel(value: unknown): value is Panel {
     Number.isFinite(p.width) &&
     p.width >= MIN_WIDTH &&
     p.width <= MAX_WIDTH &&
+    (p.height === undefined ||
+      (Number.isFinite(p.height) && p.height >= MIN_HEIGHT)) &&
     (p.visibility === 'open' ||
       p.visibility === 'collapsed' ||
       p.visibility === 'closed') &&

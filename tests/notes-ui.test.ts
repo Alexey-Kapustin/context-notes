@@ -1,12 +1,9 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { NoteWriter, SAVE_DELAY } from '../src/features/edit-note/autosave'
-import { workspace } from '../src/widgets/notes-workspace/model'
-import {
-  documentContent,
-  documentText,
-} from '../src/features/edit-note/document'
-import type { Note, NotePatch } from '../src/entities/note'
-import { resolveContext } from '../src/entities/context'
+import { NoteWriter, SAVE_DELAY } from '@features/edit-note/autosave'
+import { workspace } from '@widgets/notes-workspace/model/workspace'
+import { documentContent, documentText } from '@features/edit-note/document'
+import type { Note, NotePatch } from '@entities/note'
+import { resolveContext } from '@entities/context'
 const ctx = resolveContext('https://example.test/a')
 const initial: Note = {
   id: 'a',
@@ -94,8 +91,40 @@ test('search combines rich text, tags and favorites within the current context',
   model.tag.value = 'работа'
   expect(model.filtered.value.map((n) => n.id)).toEqual(['a'])
   expect(documentText('{literal}')).toBe('{literal}')
+  model.active.value = 'a'
+  expect(model.previewText(model.selected.value!)).toBe('Текст встречи')
+  model.edit({ content: JSON.stringify(documentContent('Другой текст')) })
+  expect(model.previewText(model.selected.value!)).toBe('Другой текст')
+  expect(model.filtered.value).toEqual([])
+  model.search.value = 'другой'
+  expect(model.filtered.value.map((n) => n.id)).toEqual(['a'])
   model.search.value = 'другое'
   expect(model.filtered.value).toEqual([])
+})
+
+test('plain text for copying preserves paragraphs and hard breaks', () => {
+  const content = JSON.stringify({
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'Первая строка' },
+          { type: 'hardBreak' },
+          { type: 'text', text: 'Вторая строка' },
+        ],
+      },
+      { type: 'paragraph' },
+      {
+        type: 'paragraph',
+        content: [{ type: 'text', text: 'Последняя строка' }],
+      },
+    ],
+  })
+  expect(documentText(content, '\n')).toBe(
+    'Первая строка\nВторая строка\n\nПоследняя строка',
+  )
+  expect(documentText('Старая\n\nзаметка', '\n')).toBe('Старая\n\nзаметка')
 })
 
 test('activation refreshes the list but preserves an open editor', async () => {

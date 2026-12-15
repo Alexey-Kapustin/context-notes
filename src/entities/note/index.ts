@@ -1,2 +1,2 @@
-export * from './model'
-export * from './repository'
+export * from '@entities/note/model'
+export * from '@entities/note/repository'

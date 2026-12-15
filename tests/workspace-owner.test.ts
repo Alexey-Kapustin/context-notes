@@ -1,14 +1,14 @@
 import { expect, test, vi } from 'vitest'
-import { MemoryNoteRepository } from '../src/infrastructure/repositories/memory-note-repository'
-import { createNotesService } from '../src/features/manage-notes'
-import { resolveContext } from '../src/entities/context'
-import { serveWorkspaces } from '../src/infrastructure/messaging/workspace-owner'
+import { MemoryNoteRepository } from '@infrastructure/repositories/memory-note-repository'
+import { createNotesService } from '@features/manage-notes'
+import { resolveContext } from '@entities/context'
+import { serveWorkspaces } from '@infrastructure/messaging/workspace-owner'
 import {
   NOTES_PORT,
   type Event,
   type Command,
   type Request,
-} from '../src/infrastructure/messaging/workspace-protocol'
+} from '@infrastructure/messaging/workspace-protocol'
 
 test('two authorized tabs preserve conflicting drafts and flush queued edits before disconnect or lock', async () => {
   const subscribe =

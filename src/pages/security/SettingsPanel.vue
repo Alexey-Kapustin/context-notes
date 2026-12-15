@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { MAX_WIDTH, MIN_WIDTH } from '../../entities/panel'
-import { palettes } from '../../entities/settings/palettes'
-import { type Preferences } from '../../entities/settings'
+import { MAX_WIDTH, MIN_WIDTH } from '@entities/panel'
+import { palettes } from '@entities/settings/palettes'
+import { type Preferences } from '@entities/settings'
 
 const props = defineProps<{
   preferences: Preferences

@@ -1,4 +1,4 @@
-import type { Note, NotePatch } from '../../entities/note'
+import type { Note, NotePatch } from '@entities/note'
 
 export const SAVE_DELAY = 400
 /** One writer per open note and client. Serialize writes against the last committed version. */

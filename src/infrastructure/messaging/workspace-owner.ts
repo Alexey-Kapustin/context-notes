@@ -1,12 +1,12 @@
-import type { Vault } from '../crypto/vault'
-import { NoteWriter } from '../../features/edit-note/autosave'
-import type { ResolvedContext } from '../../entities/context'
+import type { Vault } from '@infrastructure/crypto/vault'
+import { NoteWriter } from '@features/edit-note/autosave'
+import type { ResolvedContext } from '@entities/context'
+import { NoteRepositoryError, notePatchSchema, type Note } from '@entities/note'
 import {
-  NoteRepositoryError,
-  notePatchSchema,
-  type Note,
-} from '../../entities/note'
-import { NOTES_PORT, type Event, type Request } from './workspace-protocol'
+  NOTES_PORT,
+  type Event,
+  type Request,
+} from '@infrastructure/messaging/workspace-protocol'
 
 export function serveWorkspaces(
   vault: Pick<Vault, 'notes' | 'touch' | 'lock'>,

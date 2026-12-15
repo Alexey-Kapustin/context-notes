@@ -2,17 +2,22 @@ import { z } from 'zod'
 import {
   initialPanel,
   MAX_WIDTH,
+  MIN_HEIGHT,
   MIN_WIDTH,
   type Panel,
   type TabPanel,
-} from '../panel'
-import { defaultSelection, groupName, validGroup } from '../context'
+} from '@entities/panel'
+import { defaultSelection, groupName, validGroup } from '@entities/context'
 
-import { palettes, type Palette } from './palettes'
-export type { Palette } from './palettes'
+import {
+  defaultPalette,
+  palettes,
+  type Palette,
+} from '@entities/settings/palettes'
+export type { Palette } from '@entities/settings/palettes'
 export const preferencesSchema = z
   .strictObject({
-    palette: z.enum(Object.keys(palettes) as Palette[]).default('green'),
+    palette: z.enum(Object.keys(palettes) as Palette[]).default(defaultPalette),
     theme: z.enum(['system', 'light', 'dark']),
     idleMinutes: z.int().min(1).max(240),
     width: z.int().min(MIN_WIDTH).max(MAX_WIDTH),
@@ -26,7 +31,7 @@ export const preferencesSchema = z
 export type Preferences = z.infer<typeof preferencesSchema>
 export type Theme = Preferences['theme']
 export const defaults: Preferences = {
-  palette: 'green',
+  palette: defaultPalette,
   theme: 'system',
   idleMinutes: 15,
   width: initialPanel.width,
@@ -52,6 +57,7 @@ export function panelDefaults(p: Preferences): TabPanel {
 }
 const panelSchema = z.strictObject({
   width: z.number().min(MIN_WIDTH).max(MAX_WIDTH),
+  height: z.number().min(MIN_HEIGHT).optional(),
   visibility: z.enum(['open', 'collapsed', 'closed']),
   position: z.strictObject({
     side: z.enum(['left', 'right']),

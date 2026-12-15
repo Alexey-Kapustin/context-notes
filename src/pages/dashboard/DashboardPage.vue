@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { openActivePanel } from '../../infrastructure/browser/panel'
-import {
-  openSecurity,
-  lockSecurity,
-} from '../../infrastructure/browser/security'
+import { openActivePanel } from '@infrastructure/browser/panel'
+import { openSecurity, lockSecurity } from '@infrastructure/browser/security'
 async function security(action: 'open' | 'lock') {
   try {
     if (action === 'open') {
@@ -18,8 +15,8 @@ async function security(action: 'open' | 'lock') {
     status.value = 'Не удалось выполнить действие.'
   }
 }
-import manifest from '../../../manifest.json'
-import { Badge } from '@/shared/ui/badge'
+import manifest from '@root/manifest.json'
+import { Badge } from '@shared/ui/badge'
 
 const status = ref('')
 async function open() {

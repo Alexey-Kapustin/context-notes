@@ -1,6 +1,10 @@
-import { NOTES_PORT, type Command, type Event } from './workspace-protocol'
-import { palettes, type Palette } from '../../entities/settings/palettes'
-import type { Note } from '../../entities/note'
+import {
+  NOTES_PORT,
+  type Command,
+  type Event,
+} from '@infrastructure/messaging/workspace-protocol'
+import { palettes, type Palette } from '@entities/settings/palettes'
+import type { Note } from '@entities/note'
 
 export function connectWorkspace(
   notify: (event: Exclude<Event, { type: 'reply' }>) => void,

@@ -1,8 +1,8 @@
-import { mountPanel } from '../../app/panel'
+import { mountPanel } from '@app/panel'
 import {
   REFRESH_REGISTRATION,
   registerDocument,
-} from '../../infrastructure/messaging/registration'
+} from '@infrastructure/messaging/registration'
 
 function register(): void {
   void registerDocument().catch((error: unknown) => {

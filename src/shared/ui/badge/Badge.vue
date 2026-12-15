@@ -3,7 +3,7 @@ import type { PrimitiveProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 import type { BadgeVariants } from '.'
 import { reactiveOmit } from '@vueuse/core'
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@shared/lib/utils'
 import { Primitive } from 'reka-ui'
 import { badgeVariants } from '.'
 

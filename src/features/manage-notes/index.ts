@@ -1,5 +1,5 @@
-import { createNoteContext } from '../../entities/context/note-context'
-import type { ResolvedContext } from '../../entities/context'
+import { createNoteContext } from '@entities/context/note-context'
+import type { ResolvedContext } from '@entities/context'
 import {
   noteIdSchema,
   notePatchSchema,
@@ -8,7 +8,7 @@ import {
   type Note,
   type NotePatch,
   type NoteRepository,
-} from '../../entities/note'
+} from '@entities/note'
 
 /** One instance can serve multiple contexts. Every operation identifies its owner explicitly. */
 export interface NotesService {

@@ -6,8 +6,8 @@ import {
   isSelection,
   resolveContext,
   type UrlRules,
-} from '../src/entities/context'
-import { initialPanel, isTabPanel } from '../src/entities/panel'
+} from '@entities/context'
+import { initialPanel, isTabPanel } from '@entities/panel'
 
 function page(href: string, overrides: Partial<UrlRules> = {}) {
   return resolveContext(href, {

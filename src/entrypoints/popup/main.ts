@@ -1,8 +1,8 @@
-import { palettes } from '../../entities/settings/palettes'
-import { mountPopup } from '@/app'
-import { NotesDatabase } from '../../infrastructure/database/schema'
-import { readPreferences } from '../../infrastructure/database/settings'
-import { watchTheme } from '../../infrastructure/browser/theme'
+import { palettes } from '@entities/settings/palettes'
+import { mountPopup } from '@app'
+import { NotesDatabase } from '@infrastructure/database/schema'
+import { readPreferences } from '@infrastructure/database/settings'
+import { watchTheme } from '@infrastructure/browser/theme'
 
 mountPopup('#app')
 

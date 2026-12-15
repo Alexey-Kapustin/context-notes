@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, watch } from 'vue'
-import type { Palette } from '../../entities/settings'
-import type { ResolvedContext } from '../../entities/context'
+import type { Palette } from '@entities/settings'
+import type { ResolvedContext } from '@entities/context'
 import {
   attachWorkspace,
   workspaceAddress,
-} from '../../infrastructure/messaging/workspace-frame'
+} from '@infrastructure/messaging/workspace-frame'
 const props = defineProps<{
   encrypted: boolean
   context: ResolvedContext
@@ -44,6 +44,7 @@ onBeforeUnmount(() => bridge?.close())
   <iframe
     ref="frame"
     title="Рабочая область заметок"
+    allow="clipboard-write"
     :src="address.url"
     @load="attach"
   />

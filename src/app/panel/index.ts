@@ -1,8 +1,8 @@
 import { createApp, h } from 'vue'
-import FloatingPanel from '../../widgets/floating-panel/FloatingPanel.vue'
-import css from '../../widgets/floating-panel/panel.css?inline'
-import { createPanelController } from './controller'
-import { OPEN_PANEL } from '../../infrastructure/browser/panel'
+import FloatingPanel from '@widgets/floating-panel/FloatingPanel.vue'
+import css from '@widgets/floating-panel/panel.css?inline'
+import { createPanelController } from '@app/panel/controller'
+import { OPEN_PANEL } from '@infrastructure/browser/panel'
 
 const HOST = 'context-notes-panel'
 export function mountPanel(): void {

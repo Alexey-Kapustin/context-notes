@@ -1,12 +1,17 @@
-import { exportArchive, openArchive, mergeArchive } from '../backup/archive'
-import Dexie, { type Transaction } from 'dexie'
-import { NotesDatabase, DexieNoteRepository } from '../database'
-import { rotateRecords } from '../database/rotate'
-import { makeCredentials, passwordKey, verifyKey } from './password'
 import {
-  createNotesService,
-  type NotesService,
-} from '../../features/manage-notes'
+  exportArchive,
+  openArchive,
+  mergeArchive,
+} from '@infrastructure/backup/archive'
+import Dexie, { type Transaction } from 'dexie'
+import { NotesDatabase, DexieNoteRepository } from '@infrastructure/database'
+import { rotateRecords } from '@infrastructure/database/rotate'
+import {
+  makeCredentials,
+  passwordKey,
+  verifyKey,
+} from '@infrastructure/crypto/password'
+import { createNotesService, type NotesService } from '@features/manage-notes'
 
 export type VaultState = 'new' | 'locked' | 'unlocked'
 export const AUTO_LOCK_MS = 15 * 60 * 1000

@@ -5,13 +5,13 @@ import {
   defaultSelection,
   defaultRules,
   type ContextType,
-} from '../src/entities/context'
+} from '@entities/context'
 import {
   createNoteContext,
   noteContextSchema,
-} from '../src/entities/context/note-context'
-import { createNotesService } from '../src/features/manage-notes'
-import { MemoryNoteRepository } from '../src/infrastructure/repositories/memory-note-repository'
+} from '@entities/context/note-context'
+import { createNotesService } from '@features/manage-notes'
+import { MemoryNoteRepository } from '@infrastructure/repositories/memory-note-repository'
 
 function scope(type: ContextType) {
   return resolveContext('https://work.example/project/?utm_source=test', {

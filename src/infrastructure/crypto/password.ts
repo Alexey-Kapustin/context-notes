@@ -1,5 +1,5 @@
-import { RecordCipher } from '../database/record-cipher'
-import type { CryptoMetadataRow } from '../database/schema'
+import { RecordCipher } from '@infrastructure/database/record-cipher'
+import type { CryptoMetadataRow } from '@infrastructure/database/schema'
 
 const KDF = 'PBKDF2-SHA256'
 const VERSION = 1

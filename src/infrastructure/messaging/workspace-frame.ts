@@ -1,12 +1,12 @@
-import type { Palette } from '../../entities/settings'
-import type { ResolvedContext } from '../../entities/context'
+import type { Palette } from '@entities/settings'
+import type { ResolvedContext } from '@entities/context'
 import {
   NOTES_PORT,
   OPEN_SECURITY,
   OPEN_NOTES_PORT,
   type Event,
   type Request,
-} from './workspace-protocol'
+} from '@infrastructure/messaging/workspace-protocol'
 
 export function attachWorkspace(
   frame: HTMLIFrameElement,

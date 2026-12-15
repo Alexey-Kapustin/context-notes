@@ -1,4 +1,4 @@
-import type { Envelope } from './schema'
+import type { Envelope } from '@infrastructure/database/schema'
 
 export class DatabaseIntegrityError extends Error {
   constructor(cause: unknown) {

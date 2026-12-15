@@ -2,15 +2,15 @@ import Dexie from 'dexie'
 import {
   noteContextSchema,
   type NoteContext,
-} from '../../entities/context/note-context'
+} from '@entities/context/note-context'
 import {
   assertNoteUpdate,
   noteSchema,
   NoteRepositoryError,
   type Note,
   type NoteRepository,
-} from '../../entities/note'
-import type { NotesDatabase } from './schema'
+} from '@entities/note'
+import type { NotesDatabase } from '@infrastructure/database/schema'
 
 export class OpenNoteRepository implements NoteRepository {
   private readonly db: NotesDatabase

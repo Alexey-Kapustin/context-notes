@@ -1,22 +1,25 @@
 import Dexie from 'dexie'
 import { z } from 'zod'
-import { noteSchema } from '../../entities/note'
-import { noteContextSchema } from '../../entities/context/note-context'
-import { preferencesSchema, sharedSchema } from '../../entities/settings'
-import { passwordKey } from '../crypto/password'
-import { RecordCipher } from '../database/record-cipher'
-import { noteIdentity, contextIdentity } from '../database/record-identity'
+import { noteSchema } from '@entities/note'
+import { noteContextSchema } from '@entities/context/note-context'
+import { preferencesSchema, sharedSchema } from '@entities/settings'
+import { passwordKey } from '@infrastructure/crypto/password'
+import { RecordCipher } from '@infrastructure/database/record-cipher'
+import {
+  noteIdentity,
+  contextIdentity,
+} from '@infrastructure/database/record-identity'
 import {
   readPreferences,
   writePreferences,
   readShared,
   writeShared,
-} from '../database/settings'
+} from '@infrastructure/database/settings'
 import type {
   Envelope,
   CryptoMetadataRow,
   NotesDatabase,
-} from '../database/schema'
+} from '@infrastructure/database/schema'
 
 const identity = ['backup', '1']
 const collection = z.strictObject({

@@ -1,21 +1,21 @@
-import { palettes } from '../../entities/settings/palettes'
-import { defaults, type Preferences } from '../../entities/settings'
+import { palettes } from '@entities/settings/palettes'
+import { defaults, type Preferences } from '@entities/settings'
 import {
   migratePanel,
   PANEL_SETTINGS_LOCK,
   readPreferences,
   writePreferences,
-} from '../../infrastructure/database/settings'
-import { PREFERENCES_CHANGED } from '../../infrastructure/messaging/panel-sync'
-import { watchTheme } from '../../infrastructure/browser/theme'
+} from '@infrastructure/database/settings'
+import { PREFERENCES_CHANGED } from '@infrastructure/messaging/panel-sync'
+import { watchTheme } from '@infrastructure/browser/theme'
 import { createApp, h, ref, watch } from 'vue'
-import { NotesDatabase } from '../../infrastructure/database/schema'
-import { FLUSH_OPEN_NOTES } from '../../infrastructure/messaging/workspace-protocol'
-import { serveWorkspaces } from '../../infrastructure/messaging/workspace-owner'
-import { Vault, type VaultState } from '../../infrastructure/crypto/vault'
-import { listenForLock } from '../../infrastructure/browser/security'
-import SecurityPage from '../../pages/security/SecurityPage.vue'
-import '../../app/styles/index.css'
+import { NotesDatabase } from '@infrastructure/database/schema'
+import { FLUSH_OPEN_NOTES } from '@infrastructure/messaging/workspace-protocol'
+import { serveWorkspaces } from '@infrastructure/messaging/workspace-owner'
+import { Vault, type VaultState } from '@infrastructure/crypto/vault'
+import { listenForLock } from '@infrastructure/browser/security'
+import SecurityPage from '@pages/security/SecurityPage.vue'
+import '@app/styles/index.css'
 
 const preferences = ref(defaults)
 watch(

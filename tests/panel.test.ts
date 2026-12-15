@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest'
-import {
-  fromPoint,
-  placement,
-  isTabPanel,
-  initialPanel,
-} from '../src/entities/panel'
+import { fromPoint, placement, isTabPanel, initialPanel } from '@entities/panel'
+import { panelAdjustment } from '@widgets/floating-panel/model/panelAdjustment'
 
 test('dragging saves the nearest horizontal and vertical edges', () => {
   const pos = fromPoint(620, 580, 340, 180, 1000, 800)
@@ -24,6 +20,25 @@ test('keeps dragged and restored panels within the viewport', () => {
     top: 0,
   })
 })
+
+test('resizing follows the panel anchor and stays inside the viewport', () => {
+  const rect = { left: 648, top: 200, bottom: 600, width: 340, height: 400 }
+  const viewport = { width: 1000, height: 800 }
+  const centered = initialPanel.position
+  expect(panelAdjustment('width', rect, [-10, 0], centered, viewport)).toEqual({
+    width: 350,
+  })
+  expect(panelAdjustment('height', rect, [0, 20], centered, viewport)).toEqual({
+    height: 440,
+  })
+  const bottom = { ...centered, vertical: 'bottom' as const }
+  expect(panelAdjustment('height', rect, [0, -250], bottom, viewport)).toEqual({
+    height: 600,
+  })
+  expect(
+    panelAdjustment('height', rect, [20, 0], bottom, viewport),
+  ).toBeUndefined()
+})
 test('validates tab settings before writing or restoring them', () => {
   expect(isTabPanel(initialPanel)).toBe(true)
   for (const patch of [
@@ -37,21 +52,29 @@ test('validates tab settings before writing or restoring them', () => {
 })
 
 test('activation re-reads the current URL and shared mode without replacing the tab context', async () => {
-  const { createPanelController } = await import('../src/app/panel/controller')
+  const { createPanelController } = await import('@app/panel/controller')
   const { vi } = await import('vitest')
-  const { defaultSelection } = await import('../src/entities/context')
+  const { defaultSelection } = await import('@entities/context')
   const tab = {
     ...initialPanel,
     context: { ...defaultSelection, type: 'domain' as const },
   }
   vi.stubGlobal('location', new URL('https://a.example/'))
   try {
-    let shared: import('../src/entities/panel').Mode = 'pinned'
+    let shared: import('@entities/panel').Mode = 'pinned'
     const c = createPanelController({
-      apply: async () => ({ tab, panel: tab, mode: shared }),
+      apply: async () => ({
+        tab,
+        panel: tab,
+        mode: shared,
+        palette: 'violet',
+        theme: 'dark',
+      }),
       watch: () => {},
     })
     await c.initialized
+    expect(c.palette.value).toBe('violet')
+    expect(c.theme.value).toBe('dark')
     expect(c.context.value.id).toBe('domain:a.example')
     vi.stubGlobal('location', new URL('https://b.example/'))
     await c.refresh(true)

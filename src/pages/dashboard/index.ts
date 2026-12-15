@@ -1,1 +1,1 @@
-export { default as DashboardPage } from './DashboardPage.vue'
+export { default as DashboardPage } from '@pages/dashboard/DashboardPage.vue'

@@ -1,9 +1,12 @@
 import Dexie, { type Table } from 'dexie'
-import { noteSchema } from '../../entities/note'
-import { noteContextSchema } from '../../entities/context/note-context'
-import { RecordCipher } from './record-cipher'
-import type { ContextRow, NotesDatabase } from './schema'
-import { noteIdentity, contextIdentity } from './record-identity'
+import { noteSchema } from '@entities/note'
+import { noteContextSchema } from '@entities/context/note-context'
+import { RecordCipher } from '@infrastructure/database/record-cipher'
+import type { ContextRow, NotesDatabase } from '@infrastructure/database/schema'
+import {
+  noteIdentity,
+  contextIdentity,
+} from '@infrastructure/database/record-identity'
 
 export async function rotateRecords(
   db: NotesDatabase,

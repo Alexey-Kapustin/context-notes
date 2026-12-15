@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 
-import type { Note } from '../../entities/note'
-import type { NoteContext } from '../../entities/context/note-context'
+import type { Note } from '@entities/note'
+import type { NoteContext } from '@entities/context/note-context'
 
 export const DATABASE_NAME = 'context-notes'
 export interface Envelope {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, onBeforeUnmount } from 'vue'
 import {
   ArrowLeft,
+  Copy,
   Plus,
   LockKeyhole,
   Search,
@@ -10,13 +10,19 @@ import {
   NotebookPen,
   ShieldCheck,
 } from '@lucide/vue'
-import RichEditor from '../../features/edit-note/RichEditor.vue'
-import { documentText } from '../../features/edit-note/document'
-import { connectWorkspace } from '../../infrastructure/messaging/workspace-client'
-import { workspace } from './model'
-const encrypted = new URLSearchParams(location.search).has('encrypted')
-const model = workspace((command) => client.request(command))
-const client = connectWorkspace((event) => model.receive(event))
+import RichEditor from '@features/edit-note/RichEditor.vue'
+import { useNotesWorkspace } from '@widgets/notes-workspace/hooks/useNotesWorkspace'
+
+const {
+  model,
+  encrypted,
+  deleting,
+  tagText,
+  copyStatus,
+  changeTags,
+  copyNote,
+  openSecurity,
+} = useNotesWorkspace()
 const {
   unlocked,
   active,
@@ -31,25 +37,6 @@ const {
   filtered,
   notes,
 } = model
-const deleting = ref(false),
-  tagText = ref('')
-watch(active, () => {
-  deleting.value = false
-  tagText.value = selected.value?.tags.join(', ') ?? ''
-})
-function changeTags() {
-  model.edit({
-    tags: [
-      ...new Set(
-        tagText.value
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean),
-      ),
-    ],
-  })
-}
-onBeforeUnmount(() => client.close())
 </script>
 <template>
   <main>
@@ -60,7 +47,7 @@ onBeforeUnmount(() => client.close())
       <LockKeyhole class="lock-icon" />
       <h1>Хранилище закрыто</h1>
       <p>Разблокируйте заметки на вкладке безопасности.</p>
-      <button class="primary" @click="client.security">
+      <button class="primary" @click="openSecurity">
         Открыть безопасность
       </button>
     </div>
@@ -153,15 +140,25 @@ onBeforeUnmount(() => client.close())
       >
       <ul v-if="filtered.length" class="list">
         <li v-for="n in filtered" :key="n.id">
-          <button :disabled="busy" @click="active = n.id">
+          <button class="note-open" :disabled="busy" @click="active = n.id">
             <strong
               >{{ n.title || 'Без названия' }} <Star v-if="n.isFavorite"
             /></strong>
             <span v-if="n.content" class="preview">{{
-              documentText(n.content)
+              model.previewText(n)
             }}</span><small v-if="n.tags.length">{{
               n.tags.join(' · ')
             }}</small>
+          </button>
+          <button
+            type="button"
+            class="note-copy"
+            aria-label="Скопировать текст заметки"
+            title="Скопировать текст заметки"
+            :disabled="busy"
+            @click="copyNote(n.content)"
+          >
+            <Copy />
           </button>
         </li>
       </ul>
@@ -177,6 +174,7 @@ onBeforeUnmount(() => client.close())
           }}
         </p>
       </div>
+      <p class="copy-status" role="status">{{ copyStatus }}</p>
     </template>
     <div v-if="error" role="alert" class="error">
       {{ error }}
@@ -185,7 +183,7 @@ onBeforeUnmount(() => client.close())
       </button>
     </div>
     <footer v-if="unlocked">
-      <button @click="client.security"><ShieldCheck />Безопасность</button
+      <button @click="openSecurity"><ShieldCheck />Безопасность</button
       ><button v-if="encrypted" @click="model.lock">
         <LockKeyhole />Заблокировать
       </button>
