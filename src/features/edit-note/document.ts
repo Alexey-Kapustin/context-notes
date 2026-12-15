@@ -23,12 +23,11 @@ export function documentText(content: string, blockSeparator = ' '): string {
   function text(node: JSONContent): string {
     if (typeof node?.text === 'string') return node.text
     if (node?.type === 'hardBreak') return blockSeparator
+    if (!Array.isArray(node?.content)) return ''
     const inline = ['paragraph', 'heading', 'codeBlock'].includes(
-      node?.type ?? '',
+      node.type ?? '',
     )
-    return Array.isArray(node?.content)
-      ? node.content.map(text).join(inline ? '' : blockSeparator)
-      : ''
+    return node.content.map(text).join(inline ? '' : blockSeparator)
   }
   return text(documentContent(content))
 }

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { Field } from '@shared/ui/field'
+import { Box } from '@shared/ui/box'
+import { Button } from '@shared/ui/button'
 import type { Preferences } from '@entities/settings'
 import SettingsPanel from '@pages/security/SettingsPanel.vue'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { VaultState } from '@infrastructure/crypto/vault'
 const props = defineProps<{
   state: VaultState | 'waiting' | 'error'
@@ -22,6 +25,18 @@ const props = defineProps<{
 const changing = ref(false)
 const busy = ref(false)
 const message = ref('')
+const vaultTitle = computed(() => {
+  if (props.state === 'new') return 'Мастер-пароль для зашифрованных заметок'
+  if (props.state === 'locked') return 'Хранилище заблокировано'
+  if (changing.value) return 'Смена мастер-пароля'
+  return 'Хранилище разблокировано'
+})
+const submitLabel = computed(() => {
+  if (busy.value) return 'Обработка…'
+  if (props.state === 'new') return 'Создать пароль'
+  if (props.state === 'locked') return 'Разблокировать'
+  return 'Сохранить новый пароль'
+})
 watch(
   () => props.formVersion,
   () => {
@@ -64,18 +79,8 @@ async function submit(event: SubmitEvent) {
       закройте её.
     </p>
     <p v-else-if="state === 'error'" role="alert">{{ error }}</p>
-    <section v-else class="space-y-4 rounded-xl border border-secondary p-5">
-      <h2 class="text-xl font-medium">
-        {{
-          state === 'new'
-            ? 'Мастер-пароль для зашифрованных заметок'
-            : state === 'locked'
-              ? 'Хранилище заблокировано'
-              : changing
-                ? 'Смена мастер-пароля'
-                : 'Хранилище разблокировано'
-        }}
-      </h2>
+    <Box v-else as="section">
+      <h2 class="text-xl font-medium">{{ vaultTitle }}</h2>
       <p v-if="state === 'unlocked'" class="text-sm text-muted-foreground">
         Сессия завершится при закрытии этой вкладки или после
         {{ preferences.idleMinutes }} мин бездействия.
@@ -86,56 +91,48 @@ async function submit(event: SubmitEvent) {
         class="space-y-4"
         @submit.prevent="submit"
       >
-        <label v-if="changing" class="block"
-          >Текущий пароль<input
+        <Field v-if="changing" label="Текущий пароль" class="block">
+          <input
             name="old"
             type="password"
             autocomplete="current-password"
             required
-        /></label>
-        <label class="block"
-          >{{ changing ? 'Новый пароль' : 'Мастер-пароль'
-          }}<input
+          />
+        </Field>
+        <Field
+          :label="changing ? 'Новый пароль' : 'Мастер-пароль'"
+          class="block"
+        >
+          <input
             name="password"
             type="password"
             :autocomplete="
               state === 'locked' ? 'current-password' : 'new-password'
             "
             required
-        /></label>
-        <label v-if="state !== 'locked'" class="block"
-          >Повторите пароль<input
+          />
+        </Field>
+        <Field v-if="state !== 'locked'" label="Повторите пароль" class="block">
+          <input
             name="confirm"
             type="password"
             autocomplete="new-password"
             required
-        /></label>
-        <button :disabled="busy">
-          {{
-            busy
-              ? 'Обработка…'
-              : state === 'new'
-                ? 'Создать пароль'
-                : state === 'locked'
-                  ? 'Разблокировать'
-                  : 'Сохранить новый пароль'
-          }}
-        </button>
-        <button
-          v-if="changing"
-          type="button"
-          :disabled="busy"
-          @click="changing = false"
-        >
+          />
+        </Field>
+        <Button type="submit" :disabled="busy">
+          {{ submitLabel }}
+        </Button>
+        <Button v-if="changing" :disabled="busy" @click="changing = false">
           Отмена
-        </button>
+        </Button>
       </form>
       <div v-if="state === 'unlocked'" class="flex flex-wrap gap-2">
-        <button v-if="!changing" @click="changing = true">Сменить пароль</button
-        ><button @click="lock">Заблокировать</button>
+        <Button v-if="!changing" @click="changing = true">Сменить пароль</Button
+        ><Button @click="lock">Заблокировать</Button>
       </div>
       <p v-if="message" role="alert">{{ message }}</p>
-    </section>
+    </Box>
     <SettingsPanel
       v-if="state !== 'waiting' && state !== 'error'"
       :mode="state"

@@ -30,16 +30,19 @@ export function panelAdjustment(
   }
   if (kind === 'height') {
     if (!dy) return
-    const centered = position.vertical === 'center'
-    const fromTop = position.vertical === 'bottom'
-    const limit = centered
-      ? viewport.height
-      : fromTop
-        ? rect.bottom
-        : viewport.height - rect.top
+    let limit: number
+    let scale: number
+    if (position.vertical === 'center') {
+      limit = viewport.height
+      scale = 2
+    } else if (position.vertical === 'bottom') {
+      limit = rect.bottom
+      scale = -1
+    } else {
+      limit = viewport.height - rect.top
+      scale = 1
+    }
     if (limit < MIN_HEIGHT) return
-    // Both edges move when the panel is centered.
-    const scale = centered ? 2 : fromTop ? -1 : 1
     return { height: clamp(rect.height + scale * dy, limit, MIN_HEIGHT) }
   }
   return {

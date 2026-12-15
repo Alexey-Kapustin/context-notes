@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@shared/ui/button'
 import { watchTheme } from '@infrastructure/browser/theme'
 import { palettes, type Palette } from '@entities/settings/palettes'
 import { type Theme } from '@entities/settings'
@@ -99,8 +100,7 @@ watch(open, (isOpen) => {
         >
           <span class="dots">⠿</span> Context Notes
         </button>
-        <button
-          type="button"
+        <Button
           class="action settings-toggle"
           aria-label="Настройки панели"
           aria-controls="panel-settings"
@@ -109,8 +109,8 @@ watch(open, (isOpen) => {
           @click="settingsOpen = !settingsOpen"
         >
           <Settings :size="16" aria-hidden="true" />
-        </button>
-        <button
+        </Button>
+        <Button
           class="action"
           :aria-pressed="mode === 'pinned'"
           aria-label="Закрепить панель"
@@ -118,23 +118,23 @@ watch(open, (isOpen) => {
           @click="emit('select', mode === 'pinned' ? 'context' : 'pinned')"
         >
           <Pin :size="15" :fill="mode === 'pinned' ? 'currentColor' : 'none'" />
-        </button>
-        <button
+        </Button>
+        <Button
           class="action"
           aria-label="Свернуть"
           title="Свернуть"
           @click="props.updatePanel({ visibility: 'collapsed' })"
         >
           −
-        </button>
-        <button
+        </Button>
+        <Button
           class="action"
           aria-label="Закрыть"
           title="Закрыть"
           @click="props.updatePanel({ visibility: 'closed' })"
         >
           ×
-        </button>
+        </Button>
       </header>
       <PanelSettings
         v-show="settingsOpen"

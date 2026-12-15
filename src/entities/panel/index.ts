@@ -50,19 +50,17 @@ export function placement(
 ) {
   const x = viewportW - w
   const y = viewportH - h
+  let top: number
+  if (position.vertical === 'center') top = y / 2
+  else if (position.vertical === 'top') top = position.offsetY
+  else top = y - position.offsetY
+
   return {
     left: clamp(
       position.side === 'left' ? position.offsetX : x - position.offsetX,
       x,
     ),
-    top: clamp(
-      position.vertical === 'center'
-        ? y / 2
-        : position.vertical === 'top'
-          ? position.offsetY
-          : y - position.offsetY,
-      y,
-    ),
+    top: clamp(top, y),
   }
 }
 export function fromPoint(

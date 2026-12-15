@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { Button } from '@shared/ui/button'
+import { Field } from '@shared/ui/field'
+import { Input } from '@shared/ui/input'
+import { Select } from '@shared/ui/select'
+import { computed, defineAsyncComponent, h } from 'vue'
 import {
   ArrowLeft,
   Copy,
@@ -10,8 +15,14 @@ import {
   NotebookPen,
   ShieldCheck,
 } from '@lucide/vue'
-import RichEditor from '@features/edit-note/RichEditor.vue'
 import { useNotesWorkspace } from '@widgets/notes-workspace/hooks/useNotesWorkspace'
+
+const RichEditor = defineAsyncComponent({
+  loader: () => import('@features/edit-note/RichEditor.vue'),
+  loadingComponent: () => h('p', { role: 'status' }, 'Загрузка редактора…'),
+  errorComponent: () =>
+    h('p', { role: 'alert', class: 'error' }, 'Не удалось загрузить редактор'),
+})
 
 const {
   model,
@@ -37,6 +48,18 @@ const {
   filtered,
   notes,
 } = model
+
+const saveStatusText = computed(() => {
+  if (status.value === 'saving') return 'Сохранение…'
+  if (status.value === 'error') return 'Ошибка сохранения'
+  return 'Сохранено'
+})
+
+const emptyListText = computed(() => {
+  if (busy.value) return 'Загрузка…'
+  if (notes.value.length) return 'Совпадений нет'
+  return 'В этом контексте пока нет заметок'
+})
 </script>
 <template>
   <main>
@@ -47,100 +70,95 @@ const {
       <LockKeyhole class="lock-icon" />
       <h1>Хранилище закрыто</h1>
       <p>Разблокируйте заметки на вкладке безопасности.</p>
-      <button class="primary" @click="openSecurity">
+      <Button variant="primary" @click="openSecurity">
         Открыть безопасность
-      </button>
+      </Button>
     </div>
     <template v-else-if="selected">
       <div class="bar">
-        <button class="text-btn" :disabled="busy" @click="model.back">
+        <Button variant="ghost" :disabled="busy" @click="model.back">
           <ArrowLeft />К списку
-        </button>
-        <span class="save" role="status">{{
-          status === 'saving'
-            ? 'Сохранение…'
-            : status === 'error'
-              ? 'Ошибка сохранения'
-              : 'Сохранено'
-        }}</span>
+        </Button>
+        <span class="save" role="status">{{ saveStatusText }}</span>
       </div>
       <div class="edit-title">
-        <input
+        <Input
           aria-label="Заголовок"
           placeholder="Без названия"
-          :value="selected.title"
-          @input="
-            model.edit({ title: ($event.target as HTMLInputElement).value })
-          "
+          :model-value="selected.title"
+          @update:model-value="model.edit({ title: $event })"
         />
-        <button
+        <Button
           aria-label="Избранное"
           title="Избранное"
           :aria-pressed="selected.isFavorite"
           @click="model.edit({ isFavorite: !selected.isFavorite })"
         >
           <Star />
-        </button>
+        </Button>
       </div>
       <RichEditor
         :key="selected.id"
         :value="selected.content"
         @change="model.edit({ content: $event })"
       />
-      <label class="tag-input"
-        >Теги<input
+      <Field label="Теги" class="tag-input">
+        <Input
           v-model="tagText"
           placeholder="Через запятую"
           @input="changeTags"
-      /></label>
+        />
+      </Field>
       <div
         v-if="deleting"
         class="confirm"
         role="group"
         aria-label="Подтверждение удаления"
       >
-        Удалить заметку?<button :disabled="busy" @click="model.remove">
-          Удалить</button
-        ><button @click="deleting = false">Отмена</button>
+        <span>Удалить заметку?</span>
+        <div class="confirm-actions">
+          <Button :disabled="busy" @click="model.remove">Удалить</Button>
+          <Button @click="deleting = false">Отмена</Button>
+        </div>
       </div>
-      <button v-else class="text-btn danger" @click="deleting = true">
+      <Button v-else variant="ghost" class="danger" @click="deleting = true">
         <Trash2 />Удалить заметку
-      </button>
+      </Button>
     </template>
     <template v-else>
       <div class="bar">
         <h1>
           Заметки <small>{{ notes.length }}</small>
         </h1>
-        <button class="primary" :disabled="busy" @click="model.create">
+        <Button variant="primary" :disabled="busy" @click="model.create">
           <Plus />Создать
-        </button>
+        </Button>
       </div>
       <div class="filters">
         <label class="search"
-          ><Search /><input
+          ><Search /><Input
             v-model="search"
             aria-label="Поиск заметок"
             placeholder="Найти заметку"
         /></label>
-        <button
+        <Button
           aria-label="Только избранные"
           title="Только избранные"
           :aria-pressed="favorites"
           @click="favorites = !favorites"
         >
           <Star />
-        </button>
+        </Button>
       </div>
-      <label v-if="tags.length" class="tag-filter"
-        >Тег<select v-model="tag">
+      <Field v-if="tags.length" label="Тег" class="tag-filter">
+        <Select v-model="tag">
           <option value="">Все теги</option>
-          <option v-for="t in tags" :key="t">{{ t }}</option>
-        </select></label
-      >
+          <option v-for="t in tags" :key="t" :value="t">{{ t }}</option>
+        </Select>
+      </Field>
       <ul v-if="filtered.length" class="list">
         <li v-for="n in filtered" :key="n.id">
-          <button class="note-open" :disabled="busy" @click="active = n.id">
+          <Button class="note-open" :disabled="busy" @click="active = n.id">
             <strong
               >{{ n.title || 'Без названия' }} <Star v-if="n.isFavorite"
             /></strong>
@@ -149,9 +167,8 @@ const {
             }}</span><small v-if="n.tags.length">{{
               n.tags.join(' · ')
             }}</small>
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             class="note-copy"
             aria-label="Скопировать текст заметки"
             title="Скопировать текст заметки"
@@ -159,34 +176,26 @@ const {
             @click="copyNote(n.content)"
           >
             <Copy />
-          </button>
+          </Button>
         </li>
       </ul>
       <div v-else class="empty">
         <NotebookPen />
-        <p>
-          {{
-            busy
-              ? 'Загрузка…'
-              : notes.length
-                ? 'Совпадений нет'
-                : 'В этом контексте пока нет заметок'
-          }}
-        </p>
+        <p>{{ emptyListText }}</p>
       </div>
       <p class="copy-status" role="status">{{ copyStatus }}</p>
     </template>
     <div v-if="error" role="alert" class="error">
       {{ error }}
-      <button v-if="unlocked && !selected" @click="model.load">
+      <Button v-if="unlocked && !selected" @click="model.load">
         Повторить
-      </button>
+      </Button>
     </div>
     <footer v-if="unlocked">
-      <button @click="openSecurity"><ShieldCheck />Безопасность</button
-      ><button v-if="encrypted" @click="model.lock">
+      <Button @click="openSecurity"><ShieldCheck />Безопасность</Button
+      ><Button v-if="encrypted" @click="model.lock">
         <LockKeyhole />Заблокировать
-      </button>
+      </Button>
     </footer>
   </main>
 </template>

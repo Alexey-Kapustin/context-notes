@@ -17,6 +17,7 @@ async function security(action: 'open' | 'lock') {
 }
 import manifest from '@root/manifest.json'
 import { Badge } from '@shared/ui/badge'
+import { Button } from '@shared/ui/button'
 
 const status = ref('')
 async function open() {
@@ -34,12 +35,12 @@ async function open() {
   <main class="w-80 space-y-4 p-6">
     <Badge variant="secondary">Версия {{ manifest.version }}</Badge>
     <h1 class="text-2xl font-semibold tracking-tight">Context Notes</h1>
-    <button class="rounded-md bg-secondary px-3 py-2 font-medium" @click="open">
+    <Button class="rounded-md bg-secondary px-3 py-2 font-medium" @click="open">
       Открыть панель
-    </button>
+    </Button>
     <div class="flex gap-4 text-sm">
-      <button @click="security('open')">Настройки</button
-      ><button @click="security('lock')">Заблокировать</button>
+      <Button @click="security('open')">Настройки</Button
+      ><Button @click="security('lock')">Заблокировать</Button>
     </div>
     <p
       v-if="status"

@@ -6,8 +6,9 @@ export function watchTheme(
 ): { refresh: () => void; stop: () => void } {
   const dark = matchMedia('(prefers-color-scheme: dark)')
   function refresh() {
-    const current = theme()
-    apply(current === 'system' ? (dark.matches ? 'dark' : 'light') : current)
+    let current = theme()
+    if (current === 'system') current = dark.matches ? 'dark' : 'light'
+    apply(current)
   }
   dark.addEventListener('change', refresh)
   refresh()

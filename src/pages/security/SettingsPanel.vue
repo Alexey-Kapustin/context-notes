@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import ContextTypeSelect from '@features/switch-context/ContextTypeSelect.vue'
+import { Field } from '@shared/ui/field'
+import { Select } from '@shared/ui/select'
+import { Box } from '@shared/ui/box'
+import { Button } from '@shared/ui/button'
+import { Input } from '@shared/ui/input'
 import { onMounted, ref, watch } from 'vue'
 import { MAX_WIDTH, MIN_WIDTH } from '@entities/panel'
 import { palettes } from '@entities/settings/palettes'
@@ -94,75 +100,65 @@ async function configureShortcuts() {
 </script>
 
 <template>
-  <section class="space-y-4 rounded-xl border border-secondary p-5">
+  <Box as="section">
     <h2 class="text-xl font-medium">Интерфейс и блокировка</h2>
     <form @submit.prevent="submitPreferences">
       <fieldset :disabled="busy" class="grid gap-3 sm:grid-cols-2">
-        <label
-          >Тема
-          <select v-model="form.theme">
+        <Field label="Тема">
+          <Select v-model="form.theme">
             <option value="system">Системная</option>
             <option value="light">Светлая</option>
             <option value="dark">Тёмная</option>
-          </select>
-        </label>
-        <label
-          >Цвет темы
-          <select v-model="form.palette">
+          </Select>
+        </Field>
+        <Field label="Цвет темы">
+          <Select v-model="form.palette">
             <option v-for="(color, key) in palettes" :key="key" :value="key">
               {{ color.label }}
             </option>
-          </select>
-        </label>
-        <label
-          >Блокировка через, мин
-          <input
+          </Select>
+        </Field>
+        <Field label="Блокировка через, мин">
+          <Input
             v-model.number="form.idleMinutes"
             type="number"
             min="1"
             max="240"
             required
           />
-        </label>
-        <label
-          >Ширина панели, пиксели
-          <input
+        </Field>
+        <Field label="Ширина панели, пиксели">
+          <Input
             v-model.number="form.width"
             type="number"
             :min="MIN_WIDTH"
             :max="MAX_WIDTH"
             required
           />
-        </label>
-        <label
-          >Сторона панели
-          <select v-model="form.side">
+        </Field>
+        <Field label="Сторона панели">
+          <Select v-model="form.side">
             <option value="left">Слева</option>
             <option value="right">Справа</option>
-          </select>
-        </label>
-        <label
-          >Контекст по умолчанию
-          <select v-model="form.defaultContext">
-            <option value="page">Страница</option>
-            <option value="domain">Домен</option>
-            <option value="global">Все сайты</option>
-            <option value="custom">Группа</option>
-          </select>
-        </label>
-        <label v-if="form.defaultContext === 'custom'"
-          >Название группы
-          <input v-model.trim="form.defaultGroup" required maxlength="100" />
-        </label>
+          </Select>
+        </Field>
+        <Field label="Контекст по умолчанию">
+          <ContextTypeSelect v-model="form.defaultContext" />
+        </Field>
+        <Field v-if="form.defaultContext === 'custom'" label="Название группы">
+          <Input v-model.trim="form.defaultGroup" required maxlength="100" />
+        </Field>
         <p class="self-end text-sm text-muted-foreground">
           Контекст применяется ко всем вкладкам, где вы ещё не выбрали другой
           вручную.
         </p>
-        <button class="justify-self-start">Сохранить настройки</button>
+        <Button type="submit" class="justify-self-start"
+          >Сохранить настройки</Button
+        >
       </fieldset>
     </form>
-  </section>
-  <section class="space-y-3 rounded-xl border border-secondary p-5">
+  </Box>
+  <Box as="section" compact>
     <h2 class="text-xl font-medium">Горячие клавиши</h2>
     <dl v-if="shortcuts.length" class="space-y-2 text-sm">
       <div
@@ -176,11 +172,9 @@ async function configureShortcuts() {
         </dd>
       </div>
     </dl>
-    <button type="button" @click="configureShortcuts">
-      Настроить в Chrome
-    </button>
-  </section>
-  <section class="space-y-3 rounded-xl border border-secondary p-5">
+    <Button @click="configureShortcuts"> Настроить в Chrome </Button>
+  </Box>
+  <Box as="section" compact>
     <h2 class="text-xl font-medium">Резервная копия</h2>
     <p class="text-sm text-muted-foreground">
       Копия содержит заметки, контексты и настройки. Для восстановления нужен
@@ -189,36 +183,30 @@ async function configureShortcuts() {
     <p v-if="mode === 'locked'" class="text-sm">
       Разблокируйте хранилище для экспорта или импорта.
     </p>
-    <button
-      v-if="mode === 'unlocked'"
-      type="button"
-      :disabled="busy"
-      @click="download"
-    >
+    <Button v-if="mode === 'unlocked'" :disabled="busy" @click="download">
       Экспортировать копию
-    </button>
+    </Button>
     <form v-if="mode !== 'locked'" :key="mode" @submit.prevent="restore">
       <fieldset :disabled="busy" class="space-y-3">
         <p class="text-sm text-muted-foreground">
           Импорт добавляет заметки и применяет настройки из копии. При конфликте
           версий изменения отменяются.
         </p>
-        <label
-          >Файл копии
+        <Field label="Файл копии">
           <input
             name="archive"
             type="file"
             accept=".json,application/json"
             required
-        /></label>
-        <label class="block"
-          >Пароль копии
-          <input name="password" type="password" autocomplete="off" required
-        /></label>
-        <button>Импортировать копию</button>
+          />
+        </Field>
+        <Field label="Пароль копии" class="block">
+          <input name="password" type="password" autocomplete="off" required />
+        </Field>
+        <Button type="submit">Импортировать копию</Button>
       </fieldset>
     </form>
-  </section>
+  </Box>
   <p v-if="busy" role="status">Обработка…</p>
   <p v-else-if="status" role="status">{{ status }}</p>
   <p v-if="error" role="alert">{{ error }}</p>

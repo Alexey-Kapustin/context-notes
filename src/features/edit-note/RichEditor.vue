@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { Button } from '@shared/ui/button'
+import { Field } from '@shared/ui/field'
+import { Input } from '@shared/ui/input'
 import { ref } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
@@ -126,7 +129,7 @@ const controls = [
 </script>
 <template>
   <div class="toolbar" role="toolbar" aria-label="Форматирование">
-    <button
+    <Button
       v-for="c in controls"
       :key="c.mark"
       :aria-label="c.label"
@@ -137,8 +140,8 @@ const controls = [
       @click="c.run"
     >
       <component :is="c.icon" />
-    </button>
-    <button
+    </Button>
+    <Button
       aria-label="Ссылка"
       title="Ссылка"
       :disabled="markdown"
@@ -146,21 +149,23 @@ const controls = [
       @click="toggleLink"
     >
       <Link />
-    </button>
-    <button
+    </Button>
+    <Button
       aria-label="Markdown"
       title="Markdown"
       :aria-pressed="markdown"
       @click="toggleMarkdown"
     >
       <Code />
-    </button>
+    </Button>
   </div>
   <form v-if="linking" @submit.prevent="applyLink">
-    <label>Адрес ссылки<input v-model="url" aria-label="Адрес ссылки" /></label
-    ><button>Применить</button
-    ><button type="button" @click="linking = false">Отмена</button
-    ><small role="alert">{{ linkError }}</small>
+    <Field label="Адрес ссылки">
+      <Input v-model="url" />
+    </Field>
+    <Button type="submit">Применить</Button>
+    <Button @click="linking = false">Отмена</Button>
+    <small role="alert">{{ linkError }}</small>
   </form>
   <textarea
     v-if="markdown"

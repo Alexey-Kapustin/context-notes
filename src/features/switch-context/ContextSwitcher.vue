@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { Button } from '@shared/ui/button'
+import { Checkbox } from '@shared/ui/checkbox'
+import { Field } from '@shared/ui/field'
+import { Input } from '@shared/ui/input'
+import ContextTypeSelect from '@features/switch-context/ContextTypeSelect.vue'
+import { computed, ref, watch } from 'vue'
 import {
   groupName,
   validGroup,
@@ -15,6 +20,11 @@ const props = defineProps<{
 const emit = defineEmits<{ change: [ContextSelection] }>()
 const editing = ref(false)
 const draft = ref('')
+const displayedType = computed<ContextType>(() => {
+  if (props.forcedGlobal) return 'global'
+  if (editing.value) return 'custom'
+  return props.selection.type
+})
 const rules: { key: keyof UrlRules; label: string }[] = [
   { key: 'stripTracking', label: 'Удалять рекламные метки' },
   { key: 'includeQuery', label: 'Учитывать query-параметры' },
@@ -47,59 +57,46 @@ function applyGroup() {
     editing.value = false
   }
 }
+function changeRule(key: keyof UrlRules, checked: boolean) {
+  emit('change', {
+    ...props.selection,
+    rules: { ...props.selection.rules, [key]: checked },
+  })
+}
 </script>
 <template>
   <div class="contexts">
-    <label
-      >Контекст
-      <select
-        :value="forcedGlobal ? 'global' : editing ? 'custom' : selection.type"
+    <Field label="Контекст">
+      <ContextTypeSelect
+        :model-value="displayedType"
         :disabled="forcedGlobal"
-        @change="
-          choose(($event.target as HTMLSelectElement).value as ContextType)
-        "
-      >
-        <option value="page">Страница</option>
-        <option value="domain">Домен</option>
-        <option value="global">Все сайты</option>
-        <option value="custom">Группа</option>
-      </select>
-    </label>
+        @update:model-value="choose"
+      />
+    </Field>
     <form v-if="editing" @submit.prevent="applyGroup">
-      <label
-        >Название группы<input
-          v-model="draft"
-          required
-          :maxlength="MAX_GROUP_LENGTH"
-      /></label>
-      <button type="submit" :disabled="!validGroup(groupName(draft))">
+      <Field label="Название группы">
+        <Input v-model="draft" required :maxlength="MAX_GROUP_LENGTH" />
+      </Field>
+      <Button type="submit" :disabled="!validGroup(groupName(draft))">
         Выбрать
-      </button>
-      <button type="button" @click="editing = false">Отмена</button>
+      </Button>
+      <Button @click="editing = false">Отмена</Button>
     </form>
-    <button
+    <Button
       v-else-if="!forcedGlobal && selection.type === 'custom'"
       @click="editGroup"
     >
       Сменить группу
-    </button>
+    </Button>
     <details v-if="!forcedGlobal && selection.type === 'page' && !editing">
       <summary>Правила адреса страницы</summary>
-      <label v-for="item in rules" :key="item.key"
-        ><input
-          type="checkbox"
-          :checked="selection.rules[item.key]"
-          @change="
-            emit('change', {
-              ...selection,
-              rules: {
-                ...selection.rules,
-                [item.key]: ($event.target as HTMLInputElement).checked,
-              },
-            })
-          "
-        />{{ item.label }}</label
-      >
+      <label v-for="item in rules" :key="item.key">
+        <Checkbox
+          :model-value="selection.rules[item.key]"
+          @update:model-value="changeRule(item.key, $event)"
+        />
+        {{ item.label }}
+      </label>
     </details>
   </div>
 </template>

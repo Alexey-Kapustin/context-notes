@@ -97,7 +97,7 @@ button[aria-pressed='true'] {
 button[aria-pressed='true'] .lucide-star {
   fill: currentColor;
 }
-.primary {
+button[data-variant='primary'] {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
@@ -111,6 +111,16 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+}
+.confirm {
+  flex-wrap: wrap;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-inline-start: auto;
 }
 input,
 textarea,
@@ -226,6 +236,9 @@ select {
   border-radius: 6px;
   overflow-wrap: anywhere;
 }
+.tiptap {
+  white-space: pre-wrap;
+}
 .tiptap p {
   margin: 0 0 0.4em;
 }
@@ -254,7 +267,7 @@ select {
 .tag-input input {
   flex: 1;
 }
-.text-btn,
+button[data-variant='ghost'],
 footer button {
   background: transparent;
   padding: 4px;
