@@ -37,6 +37,8 @@ jobs:
     needs: check
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
+    concurrency:
+      group: context-notes-release-${{ github.ref }}
     permissions:
       contents: write
     steps:
@@ -49,6 +51,16 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           archive="context-notes-$version.zip"
+          if [[ ! -s "$archive" ]]; then
+            echo "Missing or empty release archive: $archive" >&2
+            exit 1
+          fi
+
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+            gh release upload "$GITHUB_REF_NAME" "$archive" --repo "$GITHUB_REPOSITORY" --clobber
+            exit
+          fi
+
           cat > "$RUNNER_TEMP/installation.md" <<END
           Скачайте \`$archive\` из раздела Assets и распакуйте в постоянную папку.
           Откройте \`chrome://extensions\`, включите «Режим разработчика», нажмите «Загрузить распакованное расширение» и выберите папку с \`manifest.json\`.
