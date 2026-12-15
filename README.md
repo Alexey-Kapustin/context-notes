@@ -24,7 +24,7 @@ GitHub Actions проверяет pull request и изменения в `main`. 
 - `npm run lint` проверяет TypeScript и Vue через ESLint.
 - `npm run format:check` проверяет форматирование. `npm run format` применяет Prettier.
 
-CRXJS собирает расширение по manifest.json. Точка входа popup находится в src/entrypoints/popup. Слой app монтирует Vue и подключает Tailwind. Страница находится в pages/dashboard, компоненты shadcn-vue — в shared/ui. Алиасы для добавления компонентов заданы в components.json. Остальные слои FSD появятся вместе с реализуемыми функциями.
+CRXJS собирает расширение по manifest.json. Точка входа popup находится в src/entrypoints/popup. Слой app монтирует Vue и подключает общие стили из src/app/styles. Страница popup находится в pages/dashboard, общие компоненты — в shared/ui. Стили страниц и компонентов находятся рядом с ними.
 
 ## Регистрация вкладок
 
