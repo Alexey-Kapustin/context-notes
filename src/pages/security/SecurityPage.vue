@@ -71,27 +71,26 @@ async function submit(event: SubmitEvent) {
 }
 </script>
 <template>
-  <main class="mx-auto max-w-xl space-y-4 px-6 py-12">
-    <p class="text-sm text-muted-foreground">Context Notes</p>
-    <h1 class="mt-1 mb-6 text-3xl font-semibold">Настройки</h1>
+  <main class="security-page">
+    <p class="description">Context Notes</p>
+    <h1>Настройки</h1>
     <p v-if="state === 'waiting'" role="status">
       Ожидание доступа к хранилищу. Если открыта другая вкладка безопасности,
       закройте её.
     </p>
     <p v-else-if="state === 'error'" role="alert">{{ error }}</p>
     <Box v-else as="section">
-      <h2 class="text-xl font-medium">{{ vaultTitle }}</h2>
-      <p v-if="state === 'unlocked'" class="text-sm text-muted-foreground">
+      <h2>{{ vaultTitle }}</h2>
+      <p v-if="state === 'unlocked'" class="description">
         Сессия завершится при закрытии этой вкладки или после
         {{ preferences.idleMinutes }} мин бездействия.
       </p>
       <form
         v-if="state !== 'unlocked' || changing"
         :key="formVersion"
-        class="space-y-4"
         @submit.prevent="submit"
       >
-        <Field v-if="changing" label="Текущий пароль" class="block">
+        <Field v-if="changing" label="Текущий пароль">
           <input
             name="old"
             type="password"
@@ -99,10 +98,7 @@ async function submit(event: SubmitEvent) {
             required
           />
         </Field>
-        <Field
-          :label="changing ? 'Новый пароль' : 'Мастер-пароль'"
-          class="block"
-        >
+        <Field :label="changing ? 'Новый пароль' : 'Мастер-пароль'">
           <input
             name="password"
             type="password"
@@ -112,7 +108,7 @@ async function submit(event: SubmitEvent) {
             required
           />
         </Field>
-        <Field v-if="state !== 'locked'" label="Повторите пароль" class="block">
+        <Field v-if="state !== 'locked'" label="Повторите пароль">
           <input
             name="confirm"
             type="password"
@@ -127,7 +123,7 @@ async function submit(event: SubmitEvent) {
           Отмена
         </Button>
       </form>
-      <div v-if="state === 'unlocked'" class="flex flex-wrap gap-2">
+      <div v-if="state === 'unlocked'" class="vault-actions">
         <Button v-if="!changing" @click="changing = true">Сменить пароль</Button
         ><Button @click="lock">Заблокировать</Button>
       </div>
@@ -143,9 +139,49 @@ async function submit(event: SubmitEvent) {
     />
   </main>
 </template>
-<style>
-main input,
-main select {
+<style scoped>
+.security-page {
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: 3rem 1.5rem;
+}
+
+.security-page > :deep(:where(:not(h1, :last-child))),
+form > :not(:last-child) {
+  margin-block-end: 1rem;
+}
+
+h1 {
+  margin-block: 0.25rem 1.5rem;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+}
+
+.description {
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+form > label {
+  display: block;
+}
+
+.vault-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.security-page :deep(input),
+.security-page :deep(select) {
   display: block;
   width: 100%;
   margin-top: 0.25rem;
@@ -154,13 +190,13 @@ main select {
   border: 1px solid var(--color-input-border);
   border-radius: 0.35rem;
 }
-main button {
+.security-page :deep(button) {
   padding: 0.45rem 0.75rem;
   border-radius: 0.35rem;
   background: var(--color-secondary);
   cursor: pointer;
 }
-main button:disabled {
+.security-page :deep(button:disabled) {
   opacity: 0.6;
 }
 </style>

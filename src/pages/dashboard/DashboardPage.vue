@@ -32,22 +32,54 @@ async function open() {
 </script>
 
 <template>
-  <main class="w-80 space-y-4 p-6">
+  <main>
     <Badge variant="secondary">Версия {{ manifest.version }}</Badge>
-    <h1 class="text-2xl font-semibold tracking-tight">Context Notes</h1>
-    <Button class="rounded-md bg-secondary px-3 py-2 font-medium" @click="open">
-      Открыть панель
-    </Button>
-    <div class="flex gap-4 text-sm">
+    <h1>Context Notes</h1>
+    <Button class="open-panel" @click="open"> Открыть панель </Button>
+    <div class="actions">
       <Button @click="security('open')">Настройки</Button
       ><Button @click="security('lock')">Заблокировать</Button>
     </div>
-    <p
-      v-if="status"
-      role="status"
-      class="text-sm leading-6 text-muted-foreground"
-    >
+    <p v-if="status" role="status">
       {{ status }}
     </p>
   </main>
 </template>
+
+<style scoped>
+main {
+  width: 20rem;
+  padding: 1.5rem;
+}
+
+main > :not(:last-child) {
+  margin-block-end: 1rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.open-panel {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--color-secondary);
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+p {
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+</style>

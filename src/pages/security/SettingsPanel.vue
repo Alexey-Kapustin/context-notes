@@ -101,9 +101,9 @@ async function configureShortcuts() {
 
 <template>
   <Box as="section">
-    <h2 class="text-xl font-medium">Интерфейс и блокировка</h2>
+    <h2>Интерфейс и блокировка</h2>
     <form @submit.prevent="submitPreferences">
-      <fieldset :disabled="busy" class="grid gap-3 sm:grid-cols-2">
+      <fieldset :disabled="busy" class="preferences-fields">
         <Field label="Тема">
           <Select v-model="form.theme">
             <option value="system">Системная</option>
@@ -148,24 +148,18 @@ async function configureShortcuts() {
         <Field v-if="form.defaultContext === 'custom'" label="Название группы">
           <Input v-model.trim="form.defaultGroup" required maxlength="100" />
         </Field>
-        <p class="self-end text-sm text-muted-foreground">
+        <p class="context-hint">
           Контекст применяется ко всем вкладкам, где вы ещё не выбрали другой
           вручную.
         </p>
-        <Button type="submit" class="justify-self-start"
-          >Сохранить настройки</Button
-        >
+        <Button type="submit">Сохранить настройки</Button>
       </fieldset>
     </form>
   </Box>
   <Box as="section" compact>
-    <h2 class="text-xl font-medium">Горячие клавиши</h2>
-    <dl v-if="shortcuts.length" class="space-y-2 text-sm">
-      <div
-        v-for="command in shortcuts"
-        :key="command.name"
-        class="flex flex-wrap justify-between gap-2"
-      >
+    <h2>Горячие клавиши</h2>
+    <dl v-if="shortcuts.length" class="shortcuts">
+      <div v-for="command in shortcuts" :key="command.name">
         <dt>{{ command.description }}</dt>
         <dd>
           <kbd>{{ command.shortcut || 'Не назначено' }}</kbd>
@@ -175,20 +169,20 @@ async function configureShortcuts() {
     <Button @click="configureShortcuts"> Настроить в Chrome </Button>
   </Box>
   <Box as="section" compact>
-    <h2 class="text-xl font-medium">Резервная копия</h2>
-    <p class="text-sm text-muted-foreground">
+    <h2>Резервная копия</h2>
+    <p class="description">
       Копия содержит заметки, контексты и настройки. Для восстановления нужен
       мастер-пароль, действовавший на момент экспорта.
     </p>
-    <p v-if="mode === 'locked'" class="text-sm">
+    <p v-if="mode === 'locked'" class="backup-lock-hint">
       Разблокируйте хранилище для экспорта или импорта.
     </p>
     <Button v-if="mode === 'unlocked'" :disabled="busy" @click="download">
       Экспортировать копию
     </Button>
     <form v-if="mode !== 'locked'" :key="mode" @submit.prevent="restore">
-      <fieldset :disabled="busy" class="space-y-3">
-        <p class="text-sm text-muted-foreground">
+      <fieldset :disabled="busy" class="restore-fields">
+        <p class="description">
           Импорт добавляет заметки и применяет настройки из копии. При конфликте
           версий изменения отменяются.
         </p>
@@ -200,7 +194,7 @@ async function configureShortcuts() {
             required
           />
         </Field>
-        <Field label="Пароль копии" class="block">
+        <Field label="Пароль копии" class="backup-password">
           <input name="password" type="password" autocomplete="off" required />
         </Field>
         <Button type="submit">Импортировать копию</Button>
@@ -211,3 +205,67 @@ async function configureShortcuts() {
   <p v-else-if="status" role="status">{{ status }}</p>
   <p v-if="error" role="alert">{{ error }}</p>
 </template>
+
+<style scoped>
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+}
+
+.preferences-fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .preferences-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.preferences-fields > button {
+  justify-self: start;
+}
+
+.context-hint {
+  align-self: end;
+}
+
+.context-hint,
+.description {
+  color: var(--color-muted-foreground);
+}
+
+.context-hint,
+.description,
+.shortcuts,
+.backup-lock-hint {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.shortcuts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.shortcuts kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: inherit;
+}
+
+.shortcuts > :not(:last-child) {
+  margin-block-end: 0.5rem;
+}
+
+.restore-fields > :not(:last-child) {
+  margin-block-end: 0.75rem;
+}
+
+.backup-password {
+  display: block;
+}
+</style>
